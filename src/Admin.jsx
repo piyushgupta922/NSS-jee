@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import './Admin.css'
+import { isSupabaseConfigured, supabase } from './lib/supabase'
 
 const QUESTION_KEY = 'nss-jee-questions-v1'
 const TEST_KEY = 'nss-jee-tests-v1'
@@ -34,6 +35,33 @@ const download = (name, content, type = 'text/csv;charset=utf-8') => {
 const headers = ['subject','chapter','topic','difficulty','type','statement','optionA','optionB','optionC','optionD','correctAnswer','marks','negativeMarks','solution','imageUrl']
 
 function Admin({ onExit }) {
+  const [access, setAccess] = useState('checking')
+  const [accessMessage, setAccessMessage] = useState('')
+  useEffect(() => {
+    let active = true
+    const verifyAdmin = async () => {
+      if (!isSupabaseConfigured || !supabase) {
+        if (active) { setAccess('denied'); setAccessMessage('Supabase is not configured. Check .env.local and restart Vite.') }
+        return
+      }
+      const { data: userData, error: userError } = await supabase.auth.getUser()
+      if (userError || !userData.user) {
+        if (active) { setAccess('denied'); setAccessMessage('Please log in with your administrator account first.') }
+        return
+      }
+      const { data: profile, error: profileError } = await supabase.from('profiles').select('role').eq('id', userData.user.id).maybeSingle()
+      if (!active) return
+      if (profileError) {
+        setAccess('denied')
+        setAccessMessage('Could not verify your role. Confirm the Supabase database migration has been applied.')
+      } else if (profile?.role !== 'admin') {
+        setAccess('denied')
+        setAccessMessage('This account has the student role. A project owner must explicitly assign the admin role in Supabase.')
+      } else setAccess('allowed')
+    }
+    verifyAdmin()
+    return () => { active = false }
+  }, [])
   const [tab, setTab] = useState('questions')
   const [questions, setQuestions] = useState(() => read(QUESTION_KEY))
   const [tests, setTests] = useState(() => read(TEST_KEY))
@@ -87,6 +115,8 @@ function Admin({ onExit }) {
     setResourceForm({ subject: 'Physics', chapter: '', title: '', url: '' }); setNotice('Resource link saved on this device.')
   }
   const exportTemplate = () => download('nss-jee-question-template.csv', [headers].map((r) => r.map(csvCell).join(',')).join('\n'))
+  if (access === 'checking') return <div className="admin-page"><section className="admin-panel"><h2>Verifying administrator access...</h2><p>Please wait while permissions are checked.</p></section></div>
+  if (access !== 'allowed') return <div className="admin-page"><header className="admin-header"><div><span className="admin-kicker">NSS JEE CELL · MANAGEMENT</span><h1>Admin workspace</h1><p>Restricted to approved administrators.</p></div><button className="admin-back" onClick={onExit}>← Back to website</button></header><section className="admin-panel"><h2>Access not granted</h2><p>{accessMessage}</p><p>Signing in alone does not grant administrator privileges.</p></section></div>
   return <div className="admin-page">
     <header className="admin-header"><div><span className="admin-kicker">NSS JEE CELL · MANAGEMENT</span><h1>Admin workspace</h1><p>Manage the question bank, test drafts and chapter resources.</p></div><button className="admin-back" onClick={onExit}>← Back to website</button></header>
     <div className="admin-warning"><b>Prototype storage:</b> changes are saved in this browser only. This is not yet a secure multi-user admin system; do not enter real student data or treat drafts as published tests.</div>
