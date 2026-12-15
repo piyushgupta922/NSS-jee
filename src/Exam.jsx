@@ -5,7 +5,6 @@ import { jeeMainPaper } from './jeeMain2025Paper'
 const sectionNames = jeeMainPaper.sections.map((section) => section.name)
 const sectionShort = sectionNames.map((name) => name.replace(/ \((MCQ|Numerical)\)$/, ''))
 const sectionSizes = jeeMainPaper.sections.map((section) => section.questions.length)
-const missingPdfPages = new Set([3, 10, 56])
 
 function getQuestion(section, question) {
   return jeeMainPaper.sections[section]?.questions[question]
