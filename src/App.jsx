@@ -100,7 +100,7 @@ function App() {
             <div className="test-card-meta"><span>◷ &nbsp;{test.duration}</span><span>▤ &nbsp;{test.questions}</span></div>
             {test.source === 'advanced' ? <a className="test-link" href="https://jeeadv.ac.in/archive.html" target="_blank" rel="noreferrer">Open official paper archive <Arrow diagonal /></a>
               : test.source === 'main' ? <a className="test-link" href="https://www.nta.gov.in/exams/jee/" target="_blank" rel="noreferrer">Open NTA JEE resources <Arrow diagonal /></a>
-              : test.source === 'local' ? <button className="test-link test-link-muted" onClick={() => setNotice('This paper is being transcribed and verified before it becomes attemptable.')}> {test.status} </button>
+              : test.source === 'local' ? <span className="test-link test-link-muted">{test.status}</span>
               : <span className="test-link test-link-muted">{test.status}</span>}
           </article>)}</div>
           <p className="test-note"><span>✳</span> Real papers link to their exam authority's archive. NSS-created mocks will be clearly labelled and published only after question and answer verification.</p>
