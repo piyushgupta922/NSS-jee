@@ -1,7 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import './App.css'
 import Exam from './Exam'
 import Admin from './Admin'
+import Auth from './Auth'
+import { isSupabaseConfigured, supabase } from './lib/supabase'
 
 const tests = [
   { tag: 'JEE MAIN', title: 'Full Syllabus Mock Test 01', detail: 'Physics · Chemistry · Mathematics', time: '3 hours', questions: '75 questions', date: 'Available now' },
@@ -16,6 +18,15 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [examOpen, setExamOpen] = useState(false)
   const [adminOpen, setAdminOpen] = useState(false)
+  const [authMode, setAuthMode] = useState(null)
+  const [session, setSession] = useState(null)
+
+  useEffect(() => {
+    if (!isSupabaseConfigured || !supabase) return undefined
+    supabase.auth.getSession().then(({ data }) => setSession(data.session))
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => setSession(nextSession))
+    return () => listener.subscription.unsubscribe()
+  }, [])
 
   const closeMenu = () => setMenuOpen(false)
 
@@ -38,6 +49,7 @@ function App() {
           <a href="#mentorship" onClick={closeMenu}>Mentorship</a>
           <a href="#about" onClick={closeMenu}>About us</a>
           <button className="nav-admin" type="button" onClick={() => { closeMenu(); setAdminOpen(true) }}>Admin workspace</button>
+          {session ? <button className="nav-admin" type="button" onClick={async () => { await supabase.auth.signOut(); setSession(null) }}>Sign out</button> : <button className="nav-admin" type="button" onClick={() => { closeMenu(); setAuthMode('login') }}>Log in</button>}
           <a className="nav-cta" href="#tests" onClick={closeMenu}>Explore tests <Arrow diagonal /></a>
         </nav>
       </header>
@@ -79,7 +91,7 @@ function App() {
             <div className="test-card-top"><span className="test-tag">{test.tag}</span><span className={index === 0 ? 'status status-live' : 'status'}><i />{test.date}</span></div>
             <div className="test-number">0{index + 1}</div><h3>{test.title}</h3><p>{test.detail}</p>
             <div className="test-card-meta"><span>◷ &nbsp;{test.time}</span><span>▤ &nbsp;{test.questions}</span></div>
-            {index === 0 ? <button className="test-link test-launch-link" onClick={() => setExamOpen(true)}>Start demo test <Arrow /></button> : <a className="test-link test-link-muted" href="#how-it-works">Get notified <Arrow /></a>}
+            {index === 0 ? <button className="test-link test-launch-link" onClick={() => session ? setExamOpen(true) : setAuthMode('login')}>{session ? 'Start practice test' : 'Log in to start test'} <Arrow /></button> : <a className="test-link test-link-muted" href="#how-it-works">Get notified <Arrow /></a>}
           </article>)}</div>
           <p className="test-note"><span>✳</span> More test series are on the way. Keep checking back for new practice sets.</p>
         </section>
@@ -94,6 +106,7 @@ function App() {
         <section className="about-section" id="about"><div className="section-wrap about-inner"><div><div className="eyebrow"><span className="eyebrow-line" /> ABOUT NSS JEE CELL</div><h2>Students helping<br /><em>students move forward.</em></h2></div><div className="about-copy"><p>NSS JEE Cell, IIT Roorkee works to make quality JEE preparation more accessible. This platform is a student-led effort to bring structured practice and useful guidance to aspirants.</p><a className="text-link" href="mailto:nssjeecell@iitr.ac.in">Get in touch <Arrow /></a></div></div></section>
       </main>
 
+      {authMode && <Auth initialMode={authMode} onClose={() => setAuthMode(null)} />}
       <footer className="footer"><div className="section-wrap footer-inner"><a className="brand brand-footer" href="#home"><span className="brand-mark"><span>N</span></span><span className="brand-copy"><strong>NSS JEE CELL</strong><small>IIT ROORKEE</small></span></a><span className="footer-note">A student-led initiative for JEE aspirants.</span><div className="footer-links"><a href="#tests">Test series</a><a href="#mentorship">Mentorship</a><a href="#about">About</a></div><span className="copyright">© {new Date().getFullYear()} NSS JEE Cell</span></div></footer>
     </div>
   )
