@@ -6,8 +6,15 @@ import Auth from './Auth'
 import { isSupabaseConfigured, supabase } from './lib/supabase'
 
 const tests = [
-  { tag: 'JEE MAIN', title: 'Full Syllabus Mock Test 01', detail: 'Physics · Chemistry · Mathematics', time: '3 hours', questions: '75 questions', date: 'Available now' },
-  { tag: 'JEE ADVANCED', title: 'Concept Builder: Mechanics', detail: 'Physics · 2 papers', time: '3 hours', questions: '36 questions', date: 'Coming soon' },
+  { id: 'main-2025-apr-03-s2', category: 'JEE Main', title: '3 April 2025 · Shift 2', detail: 'Previous-year paper · B.E./B.Tech', duration: '3 hours', questions: '75 questions', status: 'Import in progress', kind: 'real', source: 'local' },
+  { id: 'main-pyq-2025', category: 'JEE Main', title: 'JEE Main 2025 · All shifts', detail: 'Previous-year papers and shift-wise practice', duration: '3 hours each', questions: 'Shift-wise papers', status: 'Source collection', kind: 'real', source: 'main' },
+  { id: 'main-pyq-2024', category: 'JEE Main', title: 'JEE Main 2024 · All shifts', detail: 'Previous-year papers and shift-wise practice', duration: '3 hours each', questions: 'Shift-wise papers', status: 'Source collection', kind: 'real', source: 'main' },
+  { id: 'adv-2025-p1', category: 'JEE Advanced', title: 'JEE Advanced 2025 · Paper 1', detail: 'Official previous-year question paper', duration: '3 hours', questions: 'Paper 1', status: 'Official paper archive', kind: 'real', source: 'advanced' },
+  { id: 'adv-2025-p2', category: 'JEE Advanced', title: 'JEE Advanced 2025 · Paper 2', detail: 'Official previous-year question paper', duration: '3 hours', questions: 'Paper 2', status: 'Official paper archive', kind: 'real', source: 'advanced' },
+  { id: 'adv-2024-p1', category: 'JEE Advanced', title: 'JEE Advanced 2024 · Paper 1', detail: 'Official previous-year question paper', duration: '3 hours', questions: 'Paper 1', status: 'Official paper archive', kind: 'real', source: 'advanced' },
+  { id: 'adv-2024-p2', category: 'JEE Advanced', title: 'JEE Advanced 2024 · Paper 2', detail: 'Official previous-year question paper', duration: '3 hours', questions: 'Paper 2', status: 'Official paper archive', kind: 'real', source: 'advanced' },
+  { id: 'main-mock-01', category: 'JEE Main', title: 'NSS JEE Main Mock Test 01', detail: 'Original full-syllabus mock test', duration: '3 hours', questions: '75 questions', status: 'In preparation', kind: 'mock', source: 'mock' },
+  { id: 'adv-mock-01', category: 'JEE Advanced', title: 'NSS JEE Advanced Mock Test 01', detail: 'Original two-paper mock test', duration: '6 hours', questions: 'Paper 1 + Paper 2', status: 'In preparation', kind: 'mock', source: 'mock' },
 ]
 
 function Arrow({ diagonal = false }) {
@@ -87,13 +94,16 @@ function App() {
 
         <section className="tests-section section-wrap" id="tests">
           <div className="section-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> YOUR PREPARATION, YOUR PACE</div><h2>Make every practice<br /><em>session count.</em></h2></div><p>Get comfortable with the exam format, challenge your concepts, and find out where to focus next.</p></div>
-          <div className="test-grid">{tests.map((test, index) => <article className={`test-card ${index === 1 ? 'test-card-muted' : ''}`} key={test.title}>
-            <div className="test-card-top"><span className="test-tag">{test.tag}</span><span className={index === 0 ? 'status status-live' : 'status'}><i />{test.date}</span></div>
-            <div className="test-number">0{index + 1}</div><h3>{test.title}</h3><p>{test.detail}</p>
-            <div className="test-card-meta"><span>◷ &nbsp;{test.time}</span><span>▤ &nbsp;{test.questions}</span></div>
-            {index === 0 ? <button className="test-link test-launch-link" onClick={() => session ? setExamOpen(true) : setAuthMode('login')}>{session ? 'Start practice test' : 'Log in to start test'} <Arrow /></button> : <a className="test-link test-link-muted" href="#how-it-works">Get notified <Arrow /></a>}
+          <div className="test-library-grid">{tests.map((test, index) => <article className="test-card" key={test.id}>
+            <div className="test-card-top"><span className="test-tag">{test.category}</span><span className={test.kind === 'mock' ? 'status' : 'status status-live'}><i />{test.kind === 'mock' ? 'NSS mock' : 'Previous year'}</span></div>
+            <div className="test-number">{String(index + 1).padStart(2, '0')}</div><h3>{test.title}</h3><p>{test.detail}</p>
+            <div className="test-card-meta"><span>◷ &nbsp;{test.duration}</span><span>▤ &nbsp;{test.questions}</span></div>
+            {test.source === 'advanced' ? <a className="test-link" href="https://jeeadv.ac.in/archive.html" target="_blank" rel="noreferrer">Open official paper archive <Arrow diagonal /></a>
+              : test.source === 'main' ? <a className="test-link" href="https://www.nta.gov.in/exams/jee/" target="_blank" rel="noreferrer">Open NTA JEE resources <Arrow diagonal /></a>
+              : test.source === 'local' ? <button className="test-link test-link-muted" onClick={() => setNotice('This paper is being transcribed and verified before it becomes attemptable.')}> {test.status} </button>
+              : <span className="test-link test-link-muted">{test.status}</span>}
           </article>)}</div>
-          <p className="test-note"><span>✳</span> More test series are on the way. Keep checking back for new practice sets.</p>
+          <p className="test-note"><span>✳</span> Real papers link to their exam authority's archive. NSS-created mocks will be clearly labelled and published only after question and answer verification.</p>
         </section>
 
         <section className="how-section" id="how-it-works"><div className="section-wrap how-inner">
