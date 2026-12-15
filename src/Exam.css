@@ -238,3 +238,29 @@
   .exam-paper-badge-row { flex-wrap:wrap; }
   .open-full-paper { min-height:28px; padding:0 8px; font-size:9px; }
 }
+
+
+/* A single question image is shown at a time; no full PDF page is embedded. */
+.question-image-wrap {
+  width: 100%;
+  max-width: 900px;
+  max-height: min(58vh, 720px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: #fff;
+  scrollbar-width: thin;
+}
+.question-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+.paper-source-meta {
+  margin: 0 0 14px;
+  color: #78868d;
+  font-size: 10px;
+}
+@media (max-width: 620px) {
+  .question-image-wrap { max-height: 48vh; }
+}
