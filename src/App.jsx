@@ -18,6 +18,8 @@ const tests = [
   { id: 'adv-mock-01', category: 'JEE Advanced', title: 'NSS JEE Advanced Mock Test 01', detail: 'Original two-paper mock test', duration: '6 hours', questions: 'Paper 1 + Paper 2', status: 'In preparation', kind: 'mock', source: 'mock' },
 ]
 
+const currentYear = new Date().getFullYear()
+
 function Arrow({ diagonal = false }) {
   return <span aria-hidden="true">{diagonal ? '↗' : '→'}</span>
 }
@@ -330,7 +332,7 @@ function App() {
         <div className="start-test-actions"><button type="button" onClick={() => { setShowStartInstructions(false); setPendingTest(null) }}>Not now</button><button type="button" disabled={!startInstructionsAccepted || launchingTestId !== null} onClick={confirmStartPublishedTest}>{launchingTestId ? 'Starting…' : 'Begin test'}</button></div>
       </section></div>}
       {authMode && <Auth initialMode={authMode} onClose={() => setAuthMode(null)} />}
-      <footer className="footer"><div className="section-wrap footer-inner"><a className="brand brand-footer" href="#home"><span className="brand-mark"><span>N</span></span><span className="brand-copy"><strong>NSS JEE CELL</strong><small>IIT ROORKEE</small></span></a><span className="footer-note">A student-led initiative for JEE aspirants.</span><div className="footer-links"><a href="#tests">Test series</a><a href="#mentorship">Mentorship</a><a href="#about">About</a></div><span className="copyright">© {new Date().getFullYear()} NSS JEE Cell</span></div></footer>
+      <footer className="footer"><div className="section-wrap footer-inner"><a className="brand brand-footer" href="#home"><span className="brand-mark"><span>N</span></span><span className="brand-copy"><strong>NSS JEE CELL</strong><small>IIT ROORKEE</small></span></a><span className="footer-note">A student-led initiative for JEE aspirants.</span><div className="footer-links"><a href="#tests">Test series</a><a href="#mentorship">Mentorship</a><a href="#about">About</a></div><span className="copyright">© {currentYear} NSS JEE Cell</span></div></footer>
     </div>
   )
 }
