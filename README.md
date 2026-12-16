@@ -47,12 +47,12 @@ Never put a Supabase service-role key in a browser application or commit local e
 
 This repository is a development prototype, not a live examination service.
 
-- Test drafts and resource links remain in the current browser's local storage. They are not shared across devices or users.
+- Test drafts and resource links are stored in Supabase and shared across users with administrator/student access controls.
 - Published tests can be launched by signed-in students. Full end-to-end verification against the live Supabase project is still required.
 - The catalogue still contains informational links for official archives and in-preparation mock cards; only tests actually published by an administrator appear in the live catalogue.
 - The bundled paper is incomplete: only transcribed questions can be attempted. Missing question content must not be replaced with invented content.
 - Dynamic published-test answers are saved to Supabase and evaluated server-side. The bundled local paper preview remains a separate demo and is not persisted.
-- The current result screen records response counts only. It does not calculate an official score because a verified answer key is not bundled.
+- Scores for published tests are calculated server-side from the answer keys stored in the private schema. Only verified answer keys should be used.
 - Secure delivery and scoring RPCs are implemented for published tests. A production security review, monitoring, rate limiting, and full end-to-end testing remain necessary. Never expose private answer keys to student clients.
 - Mentorship registration and student-facing resource browsing need end-to-end verification.
 
@@ -60,7 +60,7 @@ Do not use this prototype for real examinations or enter real student personal d
 
 ## Database migrations
 
-SQL migrations are in `supabase/migrations`. Apply them in order after reviewing the target project's current schema and migration history. The initial schema migration is intended for a fresh project and is not safe to blindly rerun against a partially initialized database. For the existing project, apply any migrations not yet run in this order: `0003_test_delivery_functions.sql`, `0004_fix_decimal_answer_scoring.sql`, `0005_resume_student_attempts.sql`, `0006_student_attempt_history.sql`, and `0007_admin_lifecycle_and_shared_resources.sql`. Do not rerun migrations already applied, and do not rerun `0001_initial_schema.sql` blindly.
+SQL migrations are in `supabase/migrations`. Apply them in order after reviewing the target project's current schema and migration history. The initial schema migration is intended for a fresh project and is not safe to blindly rerun against a partially initialized database. For the existing project, apply any migrations not yet run in this order: `0003_test_delivery_functions.sql`, `0004_fix_decimal_answer_scoring.sql`, `0005_resume_student_attempts.sql`, `0006_student_attempt_history.sql`, `0007_admin_lifecycle_and_shared_resources.sql`, `0008_student_attempt_review.sql`, and `0009_single_active_attempt.sql`. Do not rerun migrations already applied, and do not rerun `0001_initial_schema.sql` blindly.
 
 ## Quality checks
 
