@@ -63,6 +63,7 @@ function Admin({ onExit }) {
   const [questions, setQuestions] = useState(() => read(QUESTION_KEY))
   const [tests, setTests] = useState([])
   const [resources, setResources] = useState([])
+  const [mentorshipRequests, setMentorshipRequests] = useState([])
   const [form, setForm] = useState(blank)
   const [testForm, setTestForm] = useState({ name: '', examType: 'JEE Main', duration: 180, questionCount: 75, marks: 300 })
   const [selectedQuestionIds, setSelectedQuestionIds] = useState([])
@@ -102,6 +103,20 @@ function Admin({ onExit }) {
     loadResources()
     return () => { active = false }
   }, [access])
+  useEffect(() => {
+    if (access !== 'allowed' || tab !== 'mentorship') return
+    let active = true
+    const loadRequests = async () => {
+      const { data, error } = await supabase.from('mentorship_registrations')
+        .select('id,full_name,email,phone,class_level,message,created_at')
+        .order('created_at', { ascending: false })
+      if (!active) return
+      if (error) setDatabaseError('Could not load mentorship enquiries: ' + error.message)
+      else setMentorshipRequests(data || [])
+    }
+    loadRequests()
+    return () => { active = false }
+  }, [access, tab])
   useEffect(() => {
     if (access !== 'allowed') return
     let active = true
@@ -257,7 +272,7 @@ function Admin({ onExit }) {
   return <div className="admin-page">
     <header className="admin-header"><div><span className="admin-kicker">NSS JEE CELL · MANAGEMENT</span><h1>Admin workspace</h1><p>Manage the question bank, test drafts and chapter resources.</p></div><button className="admin-back" onClick={onExit}>← Back to website</button></header>
     <div className="admin-warning"><b>Database status:</b> the question bank and test records use Supabase shared storage. Chapter resources are shared through Supabase. Published tests are now available to signed-in students through the student catalogue.</div>{databaseLoading && <div className="admin-notice">Loading shared question bank…</div>}{databaseError && <div className="admin-notice" role="alert">{databaseError}</div>}
-    <nav className="admin-tabs">{[['questions','Question bank'],['tests','Test builder'],['resources','Chapter resources']].map(([id,label]) => <button key={id} className={tab===id?'active':''} onClick={() => { setTab(id); setNotice('') }}>{label}</button>)}</nav>
+    <nav className="admin-tabs">{[['questions','Question bank'],['tests','Test builder'],['resources','Chapter resources'],['mentorship','Mentorship enquiries']].map(([id,label]) => <button key={id} className={tab===id?'active':''} onClick={() => { setTab(id); setNotice('') }}>{label}</button>)}</nav>
     {notice && <div className="admin-notice" role="status">{notice}</div>}
     {tab === 'questions' && <section className="admin-panel">
       <div className="admin-panel-heading"><div><h2>{editingId ? 'Edit question' : 'Create a question'}</h2><p>Add a question with its answer, marking scheme and optional image URL.</p></div><div className="admin-tools"><button onClick={exportTemplate}>Download CSV template</button><button onClick={exportQuestions}>Export questions CSV</button><label className="admin-upload">Import CSV<input type="file" accept=".csv,text/csv" onChange={importCSV} /></label></div></div>
@@ -292,6 +307,13 @@ function Admin({ onExit }) {
       <p className="admin-footnote">Tests with student attempts cannot be deleted or have their content changed. Close them to stop new attempts while preserving results.</p>
     </section>}
     {tab === 'resources' && <section className="admin-panel"><div className="admin-panel-heading"><div><h2>Chapter-wise resources</h2><p>Attach Drive, Docs, PDF or other study links to a subject and chapter.</p></div></div><form className="admin-form" onSubmit={addResource}><label>Subject<select value={resourceForm.subject} onChange={(e)=>setResourceForm({...resourceForm,subject:e.target.value})}><option>Physics</option><option>Chemistry</option><option>Mathematics</option></select></label><label>Chapter<input required value={resourceForm.chapter} onChange={(e)=>setResourceForm({...resourceForm,chapter:e.target.value})}/></label><label>Resource title<input required value={resourceForm.title} onChange={(e)=>setResourceForm({...resourceForm,title:e.target.value})}/></label><label>Resource URL<input type="url" required value={resourceForm.url} onChange={(e)=>setResourceForm({...resourceForm,url:e.target.value})}/></label><div className="admin-form-actions wide"><button className="admin-primary" disabled={resourceSaving}>{resourceSaving?'Saving…':editingResourceId?'Update resource':'Add shared resource'}</button>{editingResourceId && <button type="button" onClick={()=>{setEditingResourceId(null);setResourceForm({subject:'Physics',chapter:'',title:'',url:''})}}>Cancel edit</button>}</div></form><h3 className="admin-subheading">Shared resources ({resources.length})</h3>{resources.map((r)=><article className="admin-row" key={r.id}><div><b>{r.subject} · {r.chapter}</b><a href={r.url} target="_blank" rel="noreferrer">{r.title}</a></div><div className="admin-row-actions"><button onClick={()=>editResource(r)}>Edit</button><button onClick={()=>setResourceVisibility(r)}>{r.is_published?'Unpublish':'Publish'}</button><button className="danger" onClick={()=>removeResource(r.id)}>Remove</button></div></article>)}</section>}
+    {tab === 'mentorship' && <section className="admin-panel">
+      <div className="admin-panel-heading"><div><h2>Mentorship enquiries</h2><p>Requests submitted through the public mentorship form.</p></div><span className="admin-count">{mentorshipRequests.length} enquiries</span></div>
+      {mentorshipRequests.length === 0 && <p className="admin-footnote">No mentorship enquiries have been received yet.</p>}
+      <div className="admin-mentorship-list">{mentorshipRequests.map((request)=><article className="admin-row" key={request.id}>
+        <div><b>{request.full_name}</b><span>{request.email}{request.phone ? ' · '+request.phone : ''}</span><span>{request.class_level || 'Class not specified'} · {new Date(request.created_at).toLocaleString()}</span>{request.message && <p>{request.message}</p>}</div>
+      </article>)}</div>
+    </section>}
     <footer className="admin-footer">NSS JEE Cell · Question bank, tests and resources: Supabase shared database</footer>
   </div>
 }
