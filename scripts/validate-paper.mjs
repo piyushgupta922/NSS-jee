@@ -30,8 +30,12 @@ for (const question of questions) {
   }
 }
 
-for (const [index, section] of jeeMainPaper.sections.entries()) {
-  assert.equal(section.questions.length, 25, 'Each subject must contain 25 questions.')
+for (let subjectIndex = 0; subjectIndex < jeeMainPaper.sections.length; subjectIndex += 2) {
+  assert.equal(jeeMainPaper.sections[subjectIndex].questions.length + jeeMainPaper.sections[subjectIndex + 1].questions.length, 25, 'Each subject must contain 20 MCQs and 5 numerical questions.')
+}
+
+for (const section of jeeMainPaper.sections) {
+  assert.ok([5, 20].includes(section.questions.length), 'Each exam section must contain either 20 MCQs or 5 numerical questions.')
   for (const question of section.questions) {
     if (question.type === 'mcq') {
       assert.equal(question.options.length, 4, `Question ${question.id} must have four options.`)
