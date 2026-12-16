@@ -46,6 +46,7 @@ function App() {
     const loadPublishedTests = async () => {
       if (!session || !supabase) {
         setPublishedTests([])
+        setActiveAttempt(null)
         return
       }
       setTestsLoading(true)
@@ -54,6 +55,15 @@ function App() {
       if (!active) return
       if (error) setTestsError(error.message.includes('function') ? 'The test-delivery database migration is not available yet. Ask the project administrator to apply migration 0003.' : error.message)
       else setPublishedTests(data || [])
+      const { data: activeData, error: activeError } = await supabase.rpc('student_get_active_attempt')
+      if (active && !activeError && activeData?.length) {
+        const activeRow = activeData[0]
+        setActiveAttempt({
+          id: activeRow.attempt_id,
+          started_at: activeRow.started_at,
+          test: { id: activeRow.test_id, name: activeRow.test_name, exam_type: activeRow.exam_type, duration_minutes: activeRow.duration_minutes, total_marks: activeRow.total_marks }
+        })
+      }
       setTestsLoading(false)
     }
     loadPublishedTests()
@@ -68,12 +78,23 @@ function App() {
     setLaunchingTestId(test.id)
     setTestsError('')
     const { data: attemptId, error } = await supabase.rpc('student_start_test', { p_test_id: test.id })
-    setLaunchingTestId(null)
     if (error) {
+      setLaunchingTestId(null)
       setTestsError(error.message || 'Could not start this test. Please try again.')
       return
     }
-    setActiveAttempt({ id: attemptId, test })
+    const { data: activeData, error: activeError } = await supabase.rpc('student_get_active_attempt')
+    setLaunchingTestId(null)
+    if (activeError || !activeData?.length) {
+      setTestsError(activeError?.message || 'The attempt started, but its session could not be loaded. Refresh the page to resume.')
+      return
+    }
+    const activeRow = activeData.find((row) => row.attempt_id === attemptId) || activeData[0]
+    setActiveAttempt({
+      id: activeRow.attempt_id,
+      started_at: activeRow.started_at,
+      test: { id: activeRow.test_id, name: activeRow.test_name, exam_type: activeRow.exam_type, duration_minutes: activeRow.duration_minutes, total_marks: activeRow.total_marks }
+    })
   }
 
   const closeMenu = () => setMenuOpen(false)
