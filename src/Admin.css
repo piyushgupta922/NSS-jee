@@ -9,3 +9,5 @@
 .admin-mentorship-list .admin-row{align-items:flex-start}
 .admin-mentorship-list .admin-row>div{display:grid;gap:6px}
 .admin-mentorship-list .admin-row p{margin:4px 0 0;color:#4f5d52;font-size:12px;line-height:1.6;white-space:pre-wrap}
+
+.admin-resource-publish{display:flex!important;align-items:center;gap:10px;flex-direction:row!important}.admin-resource-publish input{width:18px;height:18px;accent-color:#185b45}
