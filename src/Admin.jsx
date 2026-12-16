@@ -3,7 +3,6 @@ import './Admin.css'
 import { isSupabaseConfigured, supabase } from './lib/supabase'
 
 const QUESTION_KEY = 'nss-jee-questions-v1'
-const TEST_KEY = 'nss-jee-tests-v1'
 const read = (key) => { try { return JSON.parse(localStorage.getItem(key) || '[]') } catch { return [] } }
 const blank = { subject: 'Physics', chapter: '', topic: '', difficulty: 'Medium', type: 'MCQ', statement: '', options: ['', '', '', ''], correctAnswer: 'A', marks: 4, negativeMarks: 1, solution: '', imageUrl: '' }
 
@@ -62,7 +61,7 @@ function Admin({ onExit }) {
   }, [])
   const [tab, setTab] = useState('questions')
   const [questions, setQuestions] = useState(() => read(QUESTION_KEY))
-  const [tests, setTests] = useState(() => read(TEST_KEY))
+  const [tests, setTests] = useState([])
   const [resources, setResources] = useState([])
   const [form, setForm] = useState(blank)
   const [testForm, setTestForm] = useState({ name: '', examType: 'JEE Main', duration: 180, questionCount: 75, marks: 300 })
@@ -71,6 +70,7 @@ function Admin({ onExit }) {
   const [resourceForm, setResourceForm] = useState({ subject: 'Physics', chapter: '', title: '', url: '' })
   const [editingTestId, setEditingTestId] = useState(null)
   const [resourceSaving, setResourceSaving] = useState(false)
+  const [editingResourceId, setEditingResourceId] = useState(null)
   const [notice, setNotice] = useState('')
   const [editingId, setEditingId] = useState(null)
   const [search, setSearch] = useState('')
@@ -197,16 +197,22 @@ function Admin({ onExit }) {
     } catch { setNotice('Enter a valid HTTP or HTTPS resource URL.'); return }
     setResourceSaving(true)
     const { error } = await supabase.rpc('admin_save_resource', {
-      p_resource_id: null,
+      p_resource_id: editingResourceId,
       p_payload: { ...resourceForm, isPublished: true }
     })
     if (error) setDatabaseError(error.message)
     else {
       const { data, error: listError } = await supabase.rpc('admin_list_resources')
       if (listError) setDatabaseError(listError.message)
-      else { setResources(data || []); setResourceForm({ subject: 'Physics', chapter: '', title: '', url: '' }); setNotice('Resource saved to the shared database.') }
+      else { setResources(data || []); setResourceForm({ subject: 'Physics', chapter: '', title: '', url: '' }); setEditingResourceId(null); setNotice('Resource saved to the shared database.') }
     }
     setResourceSaving(false)
+  }
+  const editResource = (resource) => { setEditingResourceId(resource.id); setResourceForm({ subject: resource.subject, chapter: resource.chapter, title: resource.title, url: resource.url }); setNotice('Editing shared resource. Save changes when ready.') }
+  const setResourceVisibility = async (resource) => {
+    const { error } = await supabase.rpc('admin_save_resource', { p_resource_id: resource.id, p_payload: { subject: resource.subject, chapter: resource.chapter, title: resource.title, url: resource.url, isPublished: !resource.is_published } })
+    if (error) setDatabaseError(error.message)
+    else setResources((old) => old.map((item) => item.id === resource.id ? { ...item, is_published: !resource.is_published } : item))
   }
   const removeResource = async (id) => {
     if (!window.confirm('Remove this shared resource?')) return
@@ -285,7 +291,7 @@ function Admin({ onExit }) {
       <h3 className="admin-subheading">Saved tests ({tests.length})</h3>{tests.map((t)=><article className="admin-row admin-managed-row" key={t.id}><div><b>{t.name}</b><span>{t.exam_type} · {t.duration_minutes} min · {t.question_count} questions · {t.total_marks} marks</span><span className="draft-pill">{t.status}</span></div><div className="admin-row-actions">{t.status !== 'published' && <button onClick={()=>changeTestStatus(t.id,'published')}>Publish</button>}{t.status === 'published' && <button onClick={()=>changeTestStatus(t.id,'closed')}>Close</button>}{t.status === 'closed' && <button onClick={()=>changeTestStatus(t.id,'draft')}>Reopen as draft</button>}<button onClick={()=>editTest(t.id)}>Edit</button><button className="danger" onClick={()=>deleteTest(t.id)}>Delete</button></div></article>)}
       <p className="admin-footnote">Tests with student attempts cannot be deleted or have their content changed. Close them to stop new attempts while preserving results.</p>
     </section>}
-    {tab === 'resources' && <section className="admin-panel"><div className="admin-panel-heading"><div><h2>Chapter-wise resources</h2><p>Attach Drive, Docs, PDF or other study links to a subject and chapter.</p></div></div><form className="admin-form" onSubmit={addResource}><label>Subject<select value={resourceForm.subject} onChange={(e)=>setResourceForm({...resourceForm,subject:e.target.value})}><option>Physics</option><option>Chemistry</option><option>Mathematics</option></select></label><label>Chapter<input required value={resourceForm.chapter} onChange={(e)=>setResourceForm({...resourceForm,chapter:e.target.value})}/></label><label>Resource title<input required value={resourceForm.title} onChange={(e)=>setResourceForm({...resourceForm,title:e.target.value})}/></label><label>Resource URL<input type="url" required value={resourceForm.url} onChange={(e)=>setResourceForm({...resourceForm,url:e.target.value})}/></label><div className="admin-form-actions wide"><button className="admin-primary" disabled={resourceSaving}>{resourceSaving?'Saving…':'Add shared resource'}</button></div></form><h3 className="admin-subheading">Shared resources ({resources.length})</h3>{resources.map((r)=><article className="admin-row" key={r.id}><div><b>{r.subject} · {r.chapter}</b><a href={r.url} target="_blank" rel="noreferrer">{r.title}</a></div><button className="danger" onClick={()=>removeResource(r.id)}>Remove</button></article>)}</section>}
+    {tab === 'resources' && <section className="admin-panel"><div className="admin-panel-heading"><div><h2>Chapter-wise resources</h2><p>Attach Drive, Docs, PDF or other study links to a subject and chapter.</p></div></div><form className="admin-form" onSubmit={addResource}><label>Subject<select value={resourceForm.subject} onChange={(e)=>setResourceForm({...resourceForm,subject:e.target.value})}><option>Physics</option><option>Chemistry</option><option>Mathematics</option></select></label><label>Chapter<input required value={resourceForm.chapter} onChange={(e)=>setResourceForm({...resourceForm,chapter:e.target.value})}/></label><label>Resource title<input required value={resourceForm.title} onChange={(e)=>setResourceForm({...resourceForm,title:e.target.value})}/></label><label>Resource URL<input type="url" required value={resourceForm.url} onChange={(e)=>setResourceForm({...resourceForm,url:e.target.value})}/></label><div className="admin-form-actions wide"><button className="admin-primary" disabled={resourceSaving}>{resourceSaving?'Saving…':editingResourceId?'Update resource':'Add shared resource'}</button>{editingResourceId && <button type="button" onClick={()=>{setEditingResourceId(null);setResourceForm({subject:'Physics',chapter:'',title:'',url:''})}}>Cancel edit</button>}</div></form><h3 className="admin-subheading">Shared resources ({resources.length})</h3>{resources.map((r)=><article className="admin-row" key={r.id}><div><b>{r.subject} · {r.chapter}</b><a href={r.url} target="_blank" rel="noreferrer">{r.title}</a></div><div className="admin-row-actions"><button onClick={()=>editResource(r)}>Edit</button><button onClick={()=>setResourceVisibility(r)}>{r.is_published?'Unpublish':'Publish'}</button><button className="danger" onClick={()=>removeResource(r.id)}>Remove</button></div></article>)}</section>}
     <footer className="admin-footer">NSS JEE Cell · Question bank, tests and resources: Supabase shared database</footer>
   </div>
 }
