@@ -31,6 +31,10 @@ function App() {
   const [studyResources, setStudyResources] = useState([])
   const [resourcesError, setResourcesError] = useState('')
   const [historyError, setHistoryError] = useState('')
+  const [reviewAttempt, setReviewAttempt] = useState(null)
+  const [reviewData, setReviewData] = useState([])
+  const [reviewLoading, setReviewLoading] = useState(false)
+  const [reviewError, setReviewError] = useState('')
   const [testsLoading, setTestsLoading] = useState(false)
   const [testsError, setTestsError] = useState('')
   const [launchingTestId, setLaunchingTestId] = useState(null)
@@ -131,6 +135,17 @@ function App() {
     } : { id: attemptId, started_at: new Date().toISOString(), test })
   }
 
+  const openAttemptReview = async (attemptId) => {
+    setReviewAttempt(attemptId)
+    setReviewData([])
+    setReviewError('')
+    setReviewLoading(true)
+    const { data, error } = await supabase.rpc('student_get_attempt_review', { p_attempt_id: attemptId })
+    if (error) setReviewError(error.message)
+    else setReviewData(data || [])
+    setReviewLoading(false)
+  }
+
   const exitStudentExam = async () => {
     setActiveAttempt(null)
     if (!session || !supabase) return
@@ -217,9 +232,10 @@ function App() {
             {!historyError && attemptHistory.length === 0 && <p className="published-tests-message">Your completed tests will appear here.</p>}
             {attemptHistory.length > 0 && <div className="student-history-list">{attemptHistory.map((attempt) => <article key={attempt.attempt_id}>
               <div><b>{attempt.test_name}</b><span>{attempt.exam_type} · {new Date(attempt.submitted_at || attempt.started_at).toLocaleString()}</span></div>
-              <div className="student-history-score"><strong>{attempt.score ?? '—'} / {attempt.total_marks}</strong><small>{attempt.correct_count ?? 0} correct · {attempt.incorrect_count ?? 0} incorrect · {attempt.unattempted_count ?? 0} unattempted</small></div>
+              <div className="student-history-score"><strong>{attempt.score ?? '—'} / {attempt.total_marks}</strong><small>{attempt.correct_count ?? 0} correct · {attempt.incorrect_count ?? 0} incorrect · {attempt.unattempted_count ?? 0} unattempted</small><button type="button" onClick={() => openAttemptReview(attempt.attempt_id)}>Review answers</button></div>
             </article>)}</div>}
           </section>}
+          {reviewAttempt && <div className="history-review-overlay"><section role="dialog" aria-modal="true" aria-labelledby="history-review-title"><header><div><h3 id="history-review-title">Attempt answer review</h3><p>Correct answers and explanations for this completed attempt.</p></div><button type="button" onClick={() => setReviewAttempt(null)} aria-label="Close review">×</button></header>{reviewLoading && <p>Loading review…</p>}{reviewError && <p className="published-tests-error" role="alert">{reviewError}</p>}{!reviewLoading && reviewData.map((question,i) => <article key={question.question_id}><b>Question {i+1} · {question.subject} · {question.is_correct ? 'Correct' : question.student_answer === null ? 'Unattempted' : 'Incorrect'}</b><p>{question.statement}</p><div>Your answer: {question.student_answer ?? 'Not attempted'} · Correct answer: {question.correct_answer}</div>{question.solution && <p>{question.solution}</p>}</article>)}</section></div>}
           {session && <section className="student-resources-block">
             <div className="published-tests-heading"><div><h3>Chapter-wise study resources</h3><p>Resources shared by the NSS JEE Cell.</p></div><span>{studyResources.length} resources</span></div>
             {resourcesError && <p className="published-tests-error" role="alert">{resourcesError}</p>}
