@@ -87,6 +87,19 @@ function Admin({ onExit }) {
   useEffect(() => {
     if (access !== 'allowed') return
     let active = true
+    const loadTests = async () => {
+      const { data, error } = await supabase.rpc('admin_list_tests')
+      if (!active) return
+      if (error) setDatabaseError('Could not load shared tests: ' + error.message + '. Apply migration 0003_test_delivery_functions.sql.')
+      else setTests(data || [])
+    }
+    loadTests()
+    return () => { active = false }
+  }, [access])
+
+  useEffect(() => {
+    if (access !== 'allowed') return
+    let active = true
     const loadQuestionBank = async () => {
       setDatabaseLoading(true)
       setDatabaseError('')
@@ -200,7 +213,7 @@ function Admin({ onExit }) {
   if (access !== 'allowed') return <div className="admin-page"><header className="admin-header"><div><span className="admin-kicker">NSS JEE CELL · MANAGEMENT</span><h1>Admin workspace</h1><p>Restricted to approved administrators.</p></div><button className="admin-back" onClick={onExit}>← Back to website</button></header><section className="admin-panel"><h2>Access not granted</h2><p>{accessMessage}</p><p>Signing in alone does not grant administrator privileges.</p></section></div>
   return <div className="admin-page">
     <header className="admin-header"><div><span className="admin-kicker">NSS JEE CELL · MANAGEMENT</span><h1>Admin workspace</h1><p>Manage the question bank, test drafts and chapter resources.</p></div><button className="admin-back" onClick={onExit}>← Back to website</button></header>
-    <div className="admin-warning"><b>Database status:</b> the question bank uses Supabase shared storage. Test drafts and chapter resources are still browser-local and are not yet shared.</div>{databaseLoading && <div className="admin-notice">Loading shared question bank…</div>}{databaseError && <div className="admin-notice" role="alert">{databaseError}</div>}
+    <div className="admin-warning"><b>Database status:</b> the question bank and test records use Supabase shared storage. Chapter resources are still browser-local. Student-side test launch is not yet connected.</div>{databaseLoading && <div className="admin-notice">Loading shared question bank…</div>}{databaseError && <div className="admin-notice" role="alert">{databaseError}</div>}
     <nav className="admin-tabs">{[['questions','Question bank'],['tests','Test builder'],['resources','Chapter resources']].map(([id,label]) => <button key={id} className={tab===id?'active':''} onClick={() => { setTab(id); setNotice('') }}>{label}</button>)}</nav>
     {notice && <div className="admin-notice" role="status">{notice}</div>}
     {tab === 'questions' && <section className="admin-panel">
@@ -236,7 +249,7 @@ function Admin({ onExit }) {
       <p className="admin-footnote">Tests and their question links are stored in Supabase. Student-facing catalogue and launch integration are the next implementation step.</p>
     </section>}
     {tab === 'resources' && <section className="admin-panel"><div className="admin-panel-heading"><div><h2>Chapter-wise resources</h2><p>Attach Drive, Docs, PDF or other study links to a subject and chapter.</p></div></div><form className="admin-form" onSubmit={addResource}><label>Subject<select value={resourceForm.subject} onChange={(e)=>setResourceForm({...resourceForm,subject:e.target.value})}><option>Physics</option><option>Chemistry</option><option>Mathematics</option></select></label><label>Chapter<input required value={resourceForm.chapter} onChange={(e)=>setResourceForm({...resourceForm,chapter:e.target.value})}/></label><label>Resource title<input required value={resourceForm.title} onChange={(e)=>setResourceForm({...resourceForm,title:e.target.value})}/></label><label>Resource URL<input type="url" required value={resourceForm.url} onChange={(e)=>setResourceForm({...resourceForm,url:e.target.value})}/></label><div className="admin-form-actions wide"><button className="admin-primary">Add resource</button></div></form><h3 className="admin-subheading">Saved links ({resources.length})</h3>{resources.map((r)=><article className="admin-row" key={r.id}><div><b>{r.subject} · {r.chapter}</b><a href={r.url} target="_blank" rel="noreferrer">{r.title}</a></div><button className="danger" onClick={()=>persistResources(resources.filter((x)=>x.id!==r.id))}>Remove</button></article>)}</section>}
-    <footer className="admin-footer">NSS JEE Cell · Question bank: Supabase shared database · Test drafts/resources: local prototype</footer>
+    <footer className="admin-footer">NSS JEE Cell · Question bank/tests: Supabase shared database · Resources: browser-local prototype</footer>
   </div>
 }
 export default Admin
