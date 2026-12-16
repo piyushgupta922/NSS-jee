@@ -55,13 +55,13 @@ This repository is a development prototype, not a live examination service.
 - Scores for published tests are calculated server-side from the answer keys stored in the private schema. Only verified answer keys should be used.
 - Secure delivery and scoring RPCs are implemented for published tests. A production security review, monitoring, rate limiting, and full end-to-end testing remain necessary. Never expose private answer keys to student clients.
 - Mentorship registration and student-facing resource browsing need end-to-end verification.
-- Published tests must have answer keys for every question, and their configured total marks must equal the sum of question marks. Admins can see attempt counts; tests with attempts are locked against edits.
+- Published tests must have answer keys for every question, and their configured total marks must equal the sum of question marks. Admins can see attempt counts; tests with attempts are locked against edits. Questions and answer keys used in published tests are frozen until the test is closed.
 
 Do not use this prototype for real examinations or enter real student personal data until the production backend, access controls, persistence, and security review are complete.
 
 ## Database migrations
 
-SQL migrations are in `supabase/migrations`. Apply them in order after reviewing the target project's current schema and migration history. The initial schema migration is intended for a fresh project and is not safe to blindly rerun against a partially initialized database. For the existing project, apply any migrations not yet run in this order: `0003_test_delivery_functions.sql`, `0004_fix_decimal_answer_scoring.sql`, `0005_resume_student_attempts.sql`, `0006_student_attempt_history.sql`, `0007_admin_lifecycle_and_shared_resources.sql`, `0008_student_attempt_review.sql`, `0009_single_active_attempt.sql`, and `0010_test_integrity_and_attempt_counts.sql`, and `0011_safe_question_deletion.sql`. Do not rerun migrations already applied, and do not rerun `0001_initial_schema.sql` blindly.
+SQL migrations are in `supabase/migrations`. Apply them in order after reviewing the target project's current schema and migration history. The initial schema migration is intended for a fresh project and is not safe to blindly rerun against a partially initialized database. For the existing project, apply any migrations not yet run in this order: `0003_test_delivery_functions.sql`, `0004_fix_decimal_answer_scoring.sql`, `0005_resume_student_attempts.sql`, `0006_student_attempt_history.sql`, `0007_admin_lifecycle_and_shared_resources.sql`, `0008_student_attempt_review.sql`, `0009_single_active_attempt.sql`, and `0010_test_integrity_and_attempt_counts.sql`, `0011_safe_question_deletion.sql`, and `0012_freeze_published_question_content.sql`. Do not rerun migrations already applied, and do not rerun `0001_initial_schema.sql` blindly.
 
 ## Quality checks
 
