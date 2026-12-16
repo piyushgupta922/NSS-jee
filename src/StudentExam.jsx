@@ -55,7 +55,7 @@ function StudentExam({ attempt, onExit }) {
   }, [attempt.started_at, test.duration_minutes, result])
 
   useEffect(() => {
-    if (secondsLeft === 0 && questions.length && !result && !submitting) submitAttempt()
+    if (secondsLeft === 0 && questions.length && !result && !submitting) submitAttempt(true)
   }, [secondsLeft, questions.length, result, submitting])
 
   const current = questions[index]
@@ -105,22 +105,20 @@ function StudentExam({ attempt, onExit }) {
     if (index < questions.length - 1) setIndex(index + 1)
   }
 
-  async function submitAttempt() {
+  async function submitAttempt(automaticExpiry = false) {
     if (submitting || result) return
     setSubmitting(true)
     setConfirmSubmit(false)
-    try {
-      await saveQueueRef.current
-    } catch {
+    let queueFailed = false
+    try { await saveQueueRef.current } catch { queueFailed = true }
+    const deadlinePassed = Date.now() >= Date.parse(attempt.started_at) + Number(test.duration_minutes) * 60000
+    if ((queueFailed || saveFailuresRef.current.size > 0) && !deadlinePassed) {
       setSubmitting(false)
       setError('At least one answer could not be saved. Revisit the affected question, change or re-enter the answer, and submit again.')
       return
     }
-    if (saveFailuresRef.current.size > 0) {
-      setSubmitting(false)
-      setError('At least one answer could not be saved. Revisit the affected question, change or re-enter the answer, and submit again.')
-      return
-    }
+    // After the server-side deadline, answer writes are correctly rejected.
+    // Submit the answers already persisted instead of leaving the attempt stuck.
     const { data, error: submitError } = await supabase.rpc('student_submit_attempt', { p_attempt_id: attemptId })
     setSubmitting(false)
     if (submitError) setError(submitError.message)
