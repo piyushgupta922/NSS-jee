@@ -27,6 +27,8 @@ function App() {
   const [examOpen, setExamOpen] = useState(false)
   const [activeAttempt, setActiveAttempt] = useState(null)
   const [publishedTests, setPublishedTests] = useState([])
+  const [attemptHistory, setAttemptHistory] = useState([])
+  const [historyError, setHistoryError] = useState('')
   const [testsLoading, setTestsLoading] = useState(false)
   const [testsError, setTestsError] = useState('')
   const [launchingTestId, setLaunchingTestId] = useState(null)
@@ -46,6 +48,7 @@ function App() {
     const loadPublishedTests = async () => {
       if (!session || !supabase) {
         setPublishedTests([])
+        setAttemptHistory([])
         setActiveAttempt(null)
         return
       }
@@ -55,6 +58,9 @@ function App() {
       if (!active) return
       if (error) setTestsError(error.message.includes('function') ? 'The test-delivery database migration is not available yet. Ask the project administrator to apply migration 0003.' : error.message)
       else setPublishedTests(data || [])
+      const { data: historyData, error: historyLoadError } = await supabase.rpc('student_list_attempt_history')
+      if (active && historyLoadError) setHistoryError(historyLoadError.message)
+      else if (active) { setAttemptHistory(historyData || []); setHistoryError('') }
       const { data: activeData, error: activeError } = await supabase.rpc('student_get_active_attempt')
       if (active && !activeError && activeData?.length) {
         const activeRow = activeData[0]
@@ -165,6 +171,15 @@ function App() {
               <button type="button" className="test-link test-launch-link" disabled={launchingTestId === test.id} onClick={() => launchPublishedTest(test)}>{launchingTestId === test.id ? 'Starting…' : 'Start test'} <Arrow /></button>
             </article>)}</div>
           </div>}
+          {session && <section className="student-history-block">
+            <div className="published-tests-heading"><div><h3>Your attempt history</h3><p>Your latest completed tests and performance.</p></div><span>{attemptHistory.length} recent attempts</span></div>
+            {historyError && <p className="published-tests-error" role="alert">{historyError}</p>}
+            {!historyError && attemptHistory.length === 0 && <p className="published-tests-message">Your completed tests will appear here.</p>}
+            {attemptHistory.length > 0 && <div className="student-history-list">{attemptHistory.map((attempt) => <article key={attempt.attempt_id}>
+              <div><b>{attempt.test_name}</b><span>{attempt.exam_type} · {new Date(attempt.submitted_at || attempt.started_at).toLocaleString()}</span></div>
+              <div className="student-history-score"><strong>{attempt.score ?? '—'} / {attempt.total_marks}</strong><small>{attempt.correct_count ?? 0} correct · {attempt.incorrect_count ?? 0} incorrect · {attempt.unattempted_count ?? 0} unattempted</small></div>
+            </article>)}</div>}
+          </section>}
           {!session && <p className="published-tests-message sign-in-tests-message">Sign in to see tests published by the NSS JEE Cell. <button type="button" onClick={() => setAuthMode('login')}>Log in</button> or <button type="button" onClick={() => setAuthMode('signup')}>create an account</button>.</p>}
           <div className="test-library-grid">{tests.map((test, index) => <article className="test-card" key={test.id}>
             <div className="test-card-top"><span className="test-tag">{test.category}</span><span className={test.kind === 'mock' ? 'status' : 'status status-live'}><i />{test.kind === 'mock' ? 'NSS mock' : 'Previous year'}</span></div>
