@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import './StudentExam.css'
 import { supabase } from './lib/supabase'
 
@@ -15,6 +15,8 @@ function StudentExam({ attempt, onExit }) {
   const [confirmSubmit, setConfirmSubmit] = useState(false)
   const [result, setResult] = useState(null)
   const [submitting, setSubmitting] = useState(false)
+  const saveQueueRef = useRef(Promise.resolve())
+  const saveFailuresRef = useRef(new Map())
 
   useEffect(() => {
     let active = true
@@ -59,17 +61,33 @@ function StudentExam({ attempt, onExit }) {
   const timeLabel = `${String(Math.floor(secondsLeft / 3600)).padStart(2, '0')}:${String(Math.floor((secondsLeft % 3600) / 60)).padStart(2, '0')}:${String(secondsLeft % 60).padStart(2, '0')}`
   const subjectGroups = useMemo(() => [...new Set(questions.map((q) => q.subject || 'General'))], [questions])
 
-  const persist = async (question, answer, marked = Boolean(reviews[question.question_id])) => {
+  const persist = (question, answer, marked = Boolean(reviews[question.question_id])) => {
     setSaving(true)
-    const { error: saveError } = await supabase.rpc('student_save_attempt_answer', {
-      p_attempt_id: attemptId,
-      p_question_id: question.question_id,
-      p_answer: String(answer ?? ''),
-      p_marked_for_review: marked,
+    const questionId = question.question_id
+    const operation = saveQueueRef.current.catch(() => {}).then(async () => {
+      const { error: saveError } = await supabase.rpc('student_save_attempt_answer', {
+        p_attempt_id: attemptId,
+        p_question_id: questionId,
+        p_answer: String(answer ?? ''),
+        p_marked_for_review: marked,
+      })
+      if (saveError) {
+        saveFailuresRef.current.set(questionId, saveError.message)
+        throw saveError
+      }
+      saveFailuresRef.current.delete(questionId)
     })
-    setSaving(false)
-    if (saveError) setError(saveError.message)
-    else setError('')
+    saveQueueRef.current = operation
+    operation.then(() => {
+      if (saveQueueRef.current === operation) {
+        setSaving(false)
+        if (saveFailuresRef.current.size === 0) setError('')
+      }
+    }).catch((saveError) => {
+      if (saveQueueRef.current === operation) setSaving(false)
+      setError(saveError.message || 'An answer could not be saved.')
+    })
+    return operation
   }
 
   const chooseAnswer = (answer) => {
@@ -88,6 +106,18 @@ function StudentExam({ attempt, onExit }) {
     if (submitting || result) return
     setSubmitting(true)
     setConfirmSubmit(false)
+    try {
+      await saveQueueRef.current
+    } catch {
+      setSubmitting(false)
+      setError('At least one answer could not be saved. Revisit the affected question, change or re-enter the answer, and submit again.')
+      return
+    }
+    if (saveFailuresRef.current.size > 0) {
+      setSubmitting(false)
+      setError('At least one answer could not be saved. Revisit the affected question, change or re-enter the answer, and submit again.')
+      return
+    }
     const { data, error: submitError } = await supabase.rpc('student_submit_attempt', { p_attempt_id: attemptId })
     setSubmitting(false)
     if (submitError) setError(submitError.message)
