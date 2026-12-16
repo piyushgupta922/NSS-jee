@@ -77,3 +77,22 @@ h1 em,h2 em { color:#73907b; font-family:'Playfair Display',Georgia,serif; font-
 .test-library-grid .test-card { min-width:0; }
 @media (max-width: 980px) { .test-library-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media (max-width: 620px) { .test-library-grid { grid-template-columns:1fr; } }
+
+
+/* Published tests loaded from the shared Supabase catalogue. */
+.published-tests-block { margin: 0 0 34px; padding: 26px; border: 1px solid var(--line, #e7e5e4); border-radius: 18px; background: #fff; }
+.published-tests-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:18px; }
+.published-tests-heading h3 { margin:0 0 5px; font-size:1.25rem; }
+.published-tests-heading p,.published-test-card p { margin:0; color:#74716d; }
+.published-tests-heading>span,.published-test-status { font-size:.7rem; letter-spacing:.08em; font-weight:700; color:#28634e; }
+.published-tests-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:14px; }
+.published-test-card { position:relative; padding:20px; border:1px solid #e9e6e1; border-radius:14px; background:#fcfbf9; }
+.published-test-card h3 { margin:14px 0 7px; font-size:1.08rem; }
+.published-test-status { float:right; }
+.published-test-card .test-card-meta { margin-top:16px; }
+.published-test-card .test-link { margin-top:16px; }
+.published-tests-message,.published-tests-error { margin:10px 0 0; padding:13px 15px; border-radius:10px; background:#f6f4f0; color:#57534e; }
+.published-tests-error { background:#fff1f0; color:#9b2c23; }
+.sign-in-tests-message button { border:0; padding:0; background:none; color:#185b45; font-weight:700; text-decoration:underline; cursor:pointer; }
+.test-launch-link:disabled { opacity:.6; cursor:wait; }
+@media(max-width:640px) { .published-tests-block { padding:18px; } .published-tests-heading { align-items:flex-start; flex-direction:column; } }
