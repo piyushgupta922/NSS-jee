@@ -38,6 +38,9 @@ function App() {
   const [testsLoading, setTestsLoading] = useState(false)
   const [testsError, setTestsError] = useState('')
   const [launchingTestId, setLaunchingTestId] = useState(null)
+  const [pendingTest, setPendingTest] = useState(null)
+  const [showStartInstructions, setShowStartInstructions] = useState(false)
+  const [startInstructionsAccepted, setStartInstructionsAccepted] = useState(false)
   const [adminOpen, setAdminOpen] = useState(false)
   const [authMode, setAuthMode] = useState(null)
   const [session, setSession] = useState(null)
@@ -114,7 +117,7 @@ function App() {
     setMentorshipSaving(false)
   }
 
-  const launchPublishedTest = async (test) => {
+  const startPublishedTest = async (test) => {
     if (!session) {
       setAuthMode('login')
       return
@@ -155,6 +158,24 @@ function App() {
       started_at: activeRow.started_at,
       test: { id: activeRow.test_id, name: activeRow.test_name, exam_type: activeRow.exam_type, duration_minutes: activeRow.duration_minutes, total_marks: activeRow.total_marks }
     })
+  }
+
+  const launchPublishedTest = (test) => {
+    if (!session) {
+      setAuthMode('login')
+      return
+    }
+    setPendingTest(test)
+    setStartInstructionsAccepted(false)
+    setShowStartInstructions(true)
+  }
+
+  const confirmStartPublishedTest = async () => {
+    if (!pendingTest || !startInstructionsAccepted) return
+    const test = pendingTest
+    setShowStartInstructions(false)
+    setPendingTest(null)
+    await startPublishedTest(test)
   }
 
   const openAttemptReview = async (attemptId) => {
@@ -300,6 +321,14 @@ function App() {
         <section className="about-section" id="about"><div className="section-wrap about-inner"><div><div className="eyebrow"><span className="eyebrow-line" /> ABOUT NSS JEE CELL</div><h2>Students helping<br /><em>students move forward.</em></h2></div><div className="about-copy"><p>NSS JEE Cell, IIT Roorkee works to make quality JEE preparation more accessible. This platform is a student-led effort to bring structured practice and useful guidance to aspirants.</p><a className="text-link" href="mailto:nssjeecell@iitr.ac.in">Get in touch <Arrow /></a></div></div></section>
       </main>
 
+      {showStartInstructions && pendingTest && <div className="start-test-overlay"><section className="start-test-dialog" role="dialog" aria-modal="true" aria-labelledby="start-test-title">
+        <button type="button" className="start-test-close" onClick={() => { setShowStartInstructions(false); setPendingTest(null) }} aria-label="Close instructions">×</button>
+        <span className="start-test-kicker">BEFORE YOU BEGIN</span><h2 id="start-test-title">{pendingTest.name}</h2>
+        <p className="start-test-description">{pendingTest.exam_type} · {pendingTest.duration_minutes} minutes · {pendingTest.question_count} questions · {pendingTest.total_marks} marks</p>
+        <ul><li>The timer starts only after you press <b>Begin test</b>.</li><li>The timer cannot be paused. If you leave or refresh, your attempt can be resumed with the remaining time.</li><li>Your responses are saved as you answer. Use <b>Save &amp; Next</b> to move forward.</li><li>Use <b>Mark for Review</b> to revisit a question before submitting.</li><li>After submission, your score and answer review will be available in your attempt history.</li></ul>
+        <label className="start-test-ack"><input type="checkbox" checked={startInstructionsAccepted} onChange={(event) => setStartInstructionsAccepted(event.target.checked)}/> I have read the instructions and am ready to begin.</label>
+        <div className="start-test-actions"><button type="button" onClick={() => { setShowStartInstructions(false); setPendingTest(null) }}>Not now</button><button type="button" disabled={!startInstructionsAccepted || launchingTestId !== null} onClick={confirmStartPublishedTest}>{launchingTestId ? 'Starting…' : 'Begin test'}</button></div>
+      </section></div>}
       {authMode && <Auth initialMode={authMode} onClose={() => setAuthMode(null)} />}
       <footer className="footer"><div className="section-wrap footer-inner"><a className="brand brand-footer" href="#home"><span className="brand-mark"><span>N</span></span><span className="brand-copy"><strong>NSS JEE CELL</strong><small>IIT ROORKEE</small></span></a><span className="footer-note">A student-led initiative for JEE aspirants.</span><div className="footer-links"><a href="#tests">Test series</a><a href="#mentorship">Mentorship</a><a href="#about">About</a></div><span className="copyright">© {new Date().getFullYear()} NSS JEE Cell</span></div></footer>
     </div>
