@@ -57,7 +57,7 @@ Do not use this prototype for real examinations or enter real student personal d
 
 ## Database migrations
 
-SQL migrations are in `supabase/migrations`. Apply them only after reviewing the target project's current schema and migration history. The initial schema migration is intended for a fresh project and is not safe to blindly rerun against a partially initialized database.
+SQL migrations are in `supabase/migrations`. Apply them in order after reviewing the target project's current schema and migration history. The initial schema migration is intended for a fresh project and is not safe to blindly rerun against a partially initialized database. For an existing project that already has migrations 0001–0003 applied, apply `0004_fix_decimal_answer_scoring.sql` and `0005_resume_student_attempts.sql` in the Supabase SQL Editor. If 0003 has not been applied, apply 0003 first, then 0004 and 0005. Do not rerun 0001 blindly.
 
 ## Quality checks
 
