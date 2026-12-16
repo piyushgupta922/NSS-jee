@@ -96,3 +96,12 @@ h1 em,h2 em { color:#73907b; font-family:'Playfair Display',Georgia,serif; font-
 .sign-in-tests-message button { border:0; padding:0; background:none; color:#185b45; font-weight:700; text-decoration:underline; cursor:pointer; }
 .test-launch-link:disabled { opacity:.6; cursor:wait; }
 @media(max-width:640px) { .published-tests-block { padding:18px; } .published-tests-heading { align-items:flex-start; flex-direction:column; } }
+
+.student-resources-block{margin:0 0 34px;padding:26px;border:1px solid var(--line,#e7e5e4);border-radius:18px;background:#fff}
+.student-resource-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.student-resource-grid article{display:grid;gap:7px;padding:16px;border:1px solid #e9e6e1;border-radius:12px;background:#fcfbf9}
+.student-resource-grid article>span{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:#77716a}
+.student-resource-grid article>b{font-size:.95rem}
+.student-resource-grid article>a{color:#185b45;font-size:.88rem;text-decoration:none;font-weight:600}
+.student-resource-grid article>a:hover{text-decoration:underline}
+@media(max-width:640px){.student-resources-block{padding:18px}}
