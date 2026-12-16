@@ -61,7 +61,7 @@ Do not use this prototype for real examinations or enter real student personal d
 
 ## Database migrations
 
-SQL migrations are in `supabase/migrations`. Apply them in order after reviewing the target project's current schema and migration history. The initial schema migration is intended for a fresh project and is not safe to blindly rerun against a partially initialized database. For the existing project, apply any migrations not yet run in this order: `0003_test_delivery_functions.sql`, `0004_fix_decimal_answer_scoring.sql`, `0005_resume_student_attempts.sql`, `0006_student_attempt_history.sql`, `0007_admin_lifecycle_and_shared_resources.sql`, `0008_student_attempt_review.sql`, `0009_single_active_attempt.sql`, and `0010_test_integrity_and_attempt_counts.sql`, `0011_safe_question_deletion.sql`, and `0012_freeze_published_question_content.sql`. Do not rerun migrations already applied, and do not rerun `0001_initial_schema.sql` blindly.
+SQL migrations are in `supabase/migrations`. The initial schema migration is intended for a fresh project and is not safe to blindly rerun against a partially initialized database. For the existing project where migrations `0001`–`0006` are already applied, use the convenience bundle `supabase/SETUP_UPDATES_0007_TO_0012.sql` in Supabase SQL Editor; it contains migrations `0007`–`0012` in order. If `0003`–`0006` are not yet applied, apply the missing individual migrations in order first. Do not rerun `0001_initial_schema.sql` blindly.
 
 ## Quality checks
 
