@@ -44,7 +44,10 @@ function App() {
   useEffect(() => {
     if (!isSupabaseConfigured || !supabase) return undefined
     supabase.auth.getSession().then(({ data }) => setSession(data.session))
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => setSession(nextSession))
+    const { data: listener } = supabase.auth.onAuthStateChange((event, nextSession) => {
+      setSession(nextSession)
+      if (event === 'PASSWORD_RECOVERY') setAuthMode('update-password')
+    })
     return () => listener.subscription.unsubscribe()
   }, [])
 
