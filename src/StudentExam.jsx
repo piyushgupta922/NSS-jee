@@ -11,7 +11,7 @@ function StudentExam({ attempt, onExit }) {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
-  const [secondsLeft, setSecondsLeft] = useState(Number(test.duration_minutes) * 60)
+  const [secondsLeft, setSecondsLeft] = useState(() => Math.max(0, Math.ceil((Date.parse(attempt.started_at) + Number(test.duration_minutes) * 60000 - Date.now()) / 1000)))
   const [confirmSubmit, setConfirmSubmit] = useState(false)
   const [result, setResult] = useState(null)
   const [submitting, setSubmitting] = useState(false)
@@ -19,11 +19,21 @@ function StudentExam({ attempt, onExit }) {
   useEffect(() => {
     let active = true
     const load = async () => {
-      const { data, error: loadError } = await supabase.rpc('student_get_attempt_questions', { p_attempt_id: attemptId })
+      const [questionResult, answerResult] = await Promise.all([
+        supabase.rpc('student_get_attempt_questions', { p_attempt_id: attemptId }),
+        supabase.rpc('student_get_attempt_answers', { p_attempt_id: attemptId }),
+      ])
       if (!active) return
-      if (loadError) setError(loadError.message)
-      else if (!data?.length) setError('This test has no available questions.')
-      else setQuestions(data)
+      if (questionResult.error) setError(questionResult.error.message)
+      else if (!questionResult.data?.length) setError('This test has no available questions.')
+      else {
+        setQuestions(questionResult.data)
+        if (answerResult.error) setError(answerResult.error.message)
+        else {
+          setAnswers(Object.fromEntries((answerResult.data || []).filter((row) => row.answer !== null).map((row) => [row.question_id, row.answer])))
+          setReviews(Object.fromEntries((answerResult.data || []).filter((row) => row.marked_for_review).map((row) => [row.question_id, true])))
+        }
+      }
       setLoading(false)
     }
     load()
@@ -32,9 +42,12 @@ function StudentExam({ attempt, onExit }) {
 
   useEffect(() => {
     if (result) return undefined
-    const timer = window.setInterval(() => setSecondsLeft((remaining) => Math.max(0, remaining - 1)), 1000)
+    const deadline = Date.parse(attempt.started_at) + Number(test.duration_minutes) * 60000
+    const updateClock = () => setSecondsLeft(Math.max(0, Math.ceil((deadline - Date.now()) / 1000)))
+    updateClock()
+    const timer = window.setInterval(updateClock, 500)
     return () => window.clearInterval(timer)
-  }, [result])
+  }, [attempt.started_at, test.duration_minutes, result])
 
   useEffect(() => {
     if (secondsLeft === 0 && questions.length && !result && !submitting) submitAttempt()
