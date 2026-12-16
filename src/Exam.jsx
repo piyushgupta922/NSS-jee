@@ -52,10 +52,40 @@ function Exam({ onExit }) {
   const notVisitedCount = sectionSizes.reduce((sum, size, sectionIndex) => sum + Array.from({ length: size }, (_, index) => !visited.has(`${sectionIndex}-${index}`)).filter(Boolean).length, 0)
   const timeLabel = `${String(Math.floor(secondsLeft / 3600)).padStart(2, '0')}:${String(Math.floor((secondsLeft % 3600) / 60)).padStart(2, '0')}:${String(secondsLeft % 60).padStart(2, '0')}`
 
-  const resultStats = useMemo(() => ({
-    answered: Object.values(answers).filter((value) => value !== undefined && value !== '').length,
-    unattempted: jeeMainPaper.questionCount - Object.values(answers).filter((value) => value !== undefined && value !== '').length,
-  }), [answers])
+  const resultStats = useMemo(() => {
+    const items = jeeMainPaper.sections.flatMap((section, sectionIndex) => section.questions.map((item, questionIndex) => ({
+      item,
+      response: answers[String(sectionIndex) + '-' + String(questionIndex)],
+    })))
+    const answered = items.filter(({ response }) => response !== undefined && String(response).trim() !== '').length
+    const scoringAvailable = items.length === jeeMainPaper.questionCount && items.every(({ item }) =>
+      Boolean(item.questionText) && (item.type === 'mcq'
+        ? item.acceptedOptionIndexes.length > 0
+        : item.correctValue !== undefined || item.correctValues.length > 0)
+    )
+    if (!scoringAvailable) return { answered, unattempted: jeeMainPaper.questionCount - answered, scoringAvailable: false, correct: 0, incorrect: 0, score: 0 }
+
+    let correct = 0
+    let incorrect = 0
+    for (const { item, response } of items) {
+      if (response === undefined || String(response).trim() === '') continue
+      if (item.type === 'mcq') {
+        if (item.acceptedOptionIndexes.includes(response)) correct += 1
+        else incorrect += 1
+      } else {
+        const accepted = [item.correctValue, ...item.correctValues].filter((value) => value !== undefined && value !== null)
+        const numericResponse = Number(String(response).trim().replace(/−/g, '-'))
+        const matches = Number.isFinite(numericResponse) && accepted.some((value) => {
+          const numericValue = Number(String(value).trim().replace(/−/g, '-'))
+          return Number.isFinite(numericValue) && Math.abs(numericResponse - numericValue) < 1e-9
+        })
+        if (matches) correct += 1
+        else incorrect += 1
+      }
+    }
+    const unattempted = jeeMainPaper.questionCount - answered
+    return { answered, unattempted, scoringAvailable: true, correct, incorrect, score: correct * 4 - incorrect }
+  }, [answers])
 
   const goTo = (nextSection, nextQuestion) => {
     setSection(nextSection)
@@ -173,7 +203,7 @@ function Exam({ onExit }) {
       </main>
 
       {showSubmit && <div className="submit-overlay" role="presentation"><div className="submit-dialog" role="dialog" aria-modal="true" aria-labelledby="submit-title"><button className="dialog-close" onClick={() => setShowSubmit(false)} aria-label="Close">×</button><span className="dialog-icon">?</span><h2 id="submit-title">Submit your test?</h2><p>You have answered {answeredCount} questions. You can still return to the paper before submitting.</p><div className="dialog-stats"><span><b>{answeredCount}</b> Answered</span><span><b>{75 - answeredCount}</b> Remaining</span></div><div className="dialog-actions"><button onClick={() => setShowSubmit(false)}>Review test</button><button onClick={submit}>Submit test</button></div></div></div>}
-      {submitted && <div className="submit-overlay"><div className="submit-dialog result-dialog" role="dialog" aria-modal="true"><span className="result-check">✓</span><span className="result-eyebrow">PRACTICE SESSION COMPLETE</span><h2>Test submitted</h2><p>Your responses have been recorded. The question transcription and answer-key mapping are still being verified. This preview records responses but does not calculate a score yet.</p><div className="score-card"><span>Responses recorded</span><b>{resultStats.answered} <small>/ 75</small></b><span>{resultStats.unattempted} unattempted · +4 / −1 marking pattern</span></div><button className="result-home-button" onClick={leaveExam}>Back to home</button></div></div>}
+      {submitted && <div className="submit-overlay"><div className="submit-dialog result-dialog" role="dialog" aria-modal="true"><span className="result-check">✓</span><span className="result-eyebrow">PRACTICE SESSION COMPLETE</span><h2>Test submitted</h2>{resultStats.scoringAvailable ? <><p>Your responses have been evaluated against the NTA final answer key for this paper.</p><div className="score-card"><span>Final score</span><b>{resultStats.score} <small>/ 300</small></b><span>{resultStats.correct} correct · {resultStats.incorrect} incorrect · {resultStats.unattempted} unattempted</span><span>{resultStats.answered} / 75 attempted · +4 / −1 marking pattern</span></div></> : <><p>Your responses have been recorded, but scoring is disabled because one or more questions or verified answer-key mappings are incomplete.</p><div className="score-card"><span>Responses recorded</span><b>{resultStats.answered} <small>/ 75</small></b><span>{resultStats.unattempted} unattempted · +4 / −1 marking pattern</span></div></>}<button className="result-home-button" onClick={leaveExam}>Back to home</button></div></div>}
     </div>
   )
 }
