@@ -30,19 +30,13 @@ function Exam({ onExit }) {
     const updateRemainingTime = () => {
       const remaining = Math.max(0, Math.ceil((deadlineAt - Date.now()) / 1000))
       setSecondsLeft(remaining)
+      if (remaining === 0) { setShowSubmit(false); setSubmitted(true) }
     }
 
     updateRemainingTime()
     const timer = window.setInterval(updateRemainingTime, 1000)
     return () => window.clearInterval(timer)
   }, [stage, deadlineAt, submitted])
-
-  useEffect(() => {
-    if (stage === 'exam' && secondsLeft === 0 && !submitted) {
-      setShowSubmit(false)
-      setSubmitted(true)
-    }
-  }, [stage, secondsLeft, submitted])
 
   const key = `${section}-${question}`
   const current = getQuestion(section, question)
@@ -76,7 +70,8 @@ function Exam({ onExit }) {
 
   const toggleReview = () => setReviews((previous) => {
     const next = new Set(previous)
-    next.has(key) ? next.delete(key) : next.add(key)
+    if (next.has(key)) next.delete(key)
+    else next.add(key)
     return next
   })
 
