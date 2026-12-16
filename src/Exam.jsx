@@ -23,6 +23,8 @@ function Exam({ onExit }) {
   const [deadlineAt, setDeadlineAt] = useState(null)
   const [showSubmit, setShowSubmit] = useState(false)
   const [submitted, setSubmitted] = useState(false)
+  const [largeText, setLargeText] = useState(false)
+  const [highContrast, setHighContrast] = useState(false)
 
   useEffect(() => {
     if (stage !== 'exam' || submitted || deadlineAt === null) return undefined
@@ -128,9 +130,9 @@ function Exam({ onExit }) {
   }
 
   return (
-    <div className="exam-page">
+    <div className={`exam-page ${largeText ? "exam-large-text" : ""} ${highContrast ? "exam-high-contrast" : ""}`}>
       <header className="exam-header">
-        <div className="exam-header-tools"><button type="button">♿ <span>Accessibility</span></button><button type="button">⊕ <span>Screen Magnifier</span></button></div>
+        <div className="exam-header-tools"><button type="button" aria-pressed={highContrast} onClick={() => setHighContrast((value) => !value)}>♿ <span>High contrast</span></button><button type="button" aria-pressed={largeText} onClick={() => setLargeText((value) => !value)}>⊕ <span>Enlarge text</span></button></div>
       </header>
 
       <main className="exam-workspace">
