@@ -62,7 +62,7 @@ grant execute on function public.student_get_attempt_answers(uuid) to authentica
 create or replace function public.student_get_attempt_questions(p_attempt_id uuid)
 returns table (
   question_id uuid,
-  position integer,
+  question_position integer,
   subject text,
   chapter text,
   question_type text,
