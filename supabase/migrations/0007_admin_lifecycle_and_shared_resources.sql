@@ -157,3 +157,39 @@ grant execute on function public.admin_list_resources() to authenticated;
 grant execute on function public.admin_save_resource(uuid,jsonb) to authenticated;
 grant execute on function public.admin_delete_resource(uuid) to authenticated;
 grant execute on function public.student_list_published_resources() to authenticated;
+
+
+-- Preserve historical scoring: once a question has been attempted, its statement,
+-- options and answer key cannot be changed or removed.
+create or replace function public.guard_question_changes_after_attempts()
+returns trigger language plpgsql set search_path = public
+as $$
+declare target_question uuid;
+begin
+  if tg_table_schema = 'private' then
+    target_question := coalesce(
+      (to_jsonb(new)->>'question_id')::uuid,
+      (to_jsonb(old)->>'question_id')::uuid
+    );
+  else
+    target_question := coalesce(
+      (to_jsonb(new)->>'id')::uuid,
+      (to_jsonb(old)->>'id')::uuid
+    );
+  end if;
+  if exists (
+    select 1 from public.test_questions tq
+    join public.attempts a on a.test_id = tq.test_id
+    where tq.question_id = target_question
+  ) then
+    raise exception 'This question belongs to a test with student attempts. Its content and answer key are locked to preserve historical scoring.';
+  end if;
+  if tg_op = 'DELETE' then return old; else return new; end if;
+end;
+$$;
+drop trigger if exists protect_question_after_attempts on public.questions;
+create trigger protect_question_after_attempts before update or delete on public.questions
+for each row execute function public.guard_question_changes_after_attempts();
+drop trigger if exists protect_answer_key_after_attempts on private.question_answers;
+create trigger protect_answer_key_after_attempts before insert or update or delete on private.question_answers
+for each row execute function public.guard_question_changes_after_attempts();
