@@ -263,8 +263,8 @@ begin
           or (aa.answer ~ '^[0-3]$' and a.correct_answer ~ '^[A-D]$'
               and aa.answer::integer = ascii(upper(a.correct_answer)) - ascii('A'))
         else
-          aa.answer ~ '^-?[0-9]+(\\.[0-9]+)?$'
-          and a.correct_answer ~ '^-?[0-9]+(\\.[0-9]+)?$'
+          aa.answer ~ '^-?[0-9]+([.][0-9]+)?$'
+          and a.correct_answer ~ '^-?[0-9]+([.][0-9]+)?$'
           and aa.answer::numeric = a.correct_answer::numeric
       end
     )),
@@ -275,8 +275,8 @@ begin
           or (aa.answer ~ '^[0-3]$' and a.correct_answer ~ '^[A-D]$'
               and aa.answer::integer = ascii(upper(a.correct_answer)) - ascii('A'))
         else
-          aa.answer ~ '^-?[0-9]+(\\.[0-9]+)?$'
-          and a.correct_answer ~ '^-?[0-9]+(\\.[0-9]+)?$'
+          aa.answer ~ '^-?[0-9]+([.][0-9]+)?$'
+          and a.correct_answer ~ '^-?[0-9]+([.][0-9]+)?$'
           and aa.answer::numeric = a.correct_answer::numeric
       end
     )),
@@ -299,8 +299,8 @@ begin
             or (aa.answer ~ '^[0-3]$' and a.correct_answer ~ '^[A-D]$'
                 and aa.answer::integer = ascii(upper(a.correct_answer)) - ascii('A'))
           else
-            aa.answer ~ '^-?[0-9]+(\\.[0-9]+)?$'
-            and a.correct_answer ~ '^-?[0-9]+(\\.[0-9]+)?$'
+            aa.answer ~ '^-?[0-9]+([.][0-9]+)?$'
+            and a.correct_answer ~ '^-?[0-9]+([.][0-9]+)?$'
             and aa.answer::numeric = a.correct_answer::numeric
         end
       ) then q.marks
