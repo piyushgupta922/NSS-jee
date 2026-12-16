@@ -210,6 +210,106 @@ const typedQuestions = {
     text: 'An electron in a hydrogen atom initially in the fourth excited state makes a transition to the nth energy state by emitting a photon of energy 2.86 eV. Find the integer n.',
     correctValue: '2',
   },
+  51: {
+    text: 'The mass of magnesium required to produce 220 mL of hydrogen gas at STP on reaction with excess dilute HCl is (molar mass of Mg = 24 g mol⁻¹).',
+    options: ['0.24 mg', '236 mg', '235.7 g', '2.444 g'], acceptedOptionIndexes: [1],
+  },
+  52: {
+    text: 'For electrons in 2s and 2p orbitals, the orbital angular momentum values, respectively, are',
+    options: ['0 and √2 h/(2π)', 'h/(2π) and √2 h/(2π)', '√2 h/(2π) and 0', '0 and √6 h/(2π)'], acceptedOptionIndexes: [0],
+  },
+  53: {
+    text: 'Statement I: When a system containing ice in equilibrium with liquid water is heated, heat is absorbed and the temperature does not change until all the ice melts. Statement II: At the melting point of ice, heat is absorbed to overcome intermolecular forces of attraction, while the kinetic energy of water molecules does not increase. Choose the correct statement combination.',
+    options: ['Both Statement I and Statement II are true', 'Both Statement I and Statement II are false', 'Statement I is true but Statement II is false', 'Statement I is false but Statement II is true'], acceptedOptionIndexes: [0],
+  },
+  54: {
+    text: '10 mL of 2 M NaOH is added to 20 mL of 1 M HCl. Then 10 mL of this mixture is poured into a 100 mL volumetric flask containing 2 moles of HCl and the volume is made up to the mark with distilled water. The solution in the flask is',
+    options: ['20 M HCl solution', '10 M HCl solution', 'Neutral solution', '0.2 M NaCl solution'], acceptedOptionIndexes: [0],
+  },
+  55: {
+    text: 'A 40 mL mixture of CH₃COOH and HCl (aqueous solution) is titrated against 0.1 M NaOH conductometrically. The graph shows conductance versus volume of NaOH, with points B and C at 2.0 mL and 5.0 mL, respectively. Which statement is correct?',
+    options: ['CH₃COOH is neutralised first, followed by HCl', 'The concentration of HCl in the original mixture is 0.005 M', 'The concentration of CH₃COOH in the original mixture is 0.005 M', 'Point C indicates complete neutralisation of HCl'], acceptedOptionIndexes: [1],
+  },
+  56: {
+    text: 'The standard cell potential of a fuel cell based on oxidation of methanol in air is 1.21 V. The standard half-cell reduction potential for O₂/H₂O is 1.229 V. Choose the correct statement.',
+    options: ['Oxygen is formed at the anode', 'Reduction of methanol takes place at the cathode', 'The standard half-cell reduction potential for CO₂/CH₃OH is 19 mV', 'Reactants are fed all at once to each electrode'], acceptedOptionIndexes: [2],
+  },
+  57: {
+    text: 'Consider the following statements about the temperature dependence of rate constants. A. The Arrhenius equation holds true only for an elementary homogeneous reaction. B. The unit of A is the same as that of k in the Arrhenius equation. C. At a given temperature, a low activation energy means a fast reaction. D. A and Eₐ in the Arrhenius equation depend on temperature. E. When Eₐ ≫ RT, A and Eₐ become interdependent. Identify the correct statements.',
+    options: ['A and B only', 'B and C only', 'A, C and D only', 'B, D and E only'], acceptedOptionIndexes: [1],
+  },
+  58: {
+    text: 'Statement I: Wet cotton clothes made of cellulose-based carbohydrate take comparatively longer to dry than wet nylon polymer-based clothes. Statement II: Intermolecular hydrogen bonding with water molecules is greater in nylon-based clothes than in cotton clothes. Choose the correct statement combination.',
+    options: ['Both Statement I and Statement II are true', 'Both Statement I and Statement II are false', 'Statement I is true but Statement II is false', 'Statement I is false but Statement II is true'], acceptedOptionIndexes: [2],
+  },
+  59: {
+    text: 'Match List I (family) with List II (element symbol): A. Pnictogen (group 15); B. Chalcogen; C. Halogen; D. Noble gas. I. Ts; II. Og; III. Lv; IV. Mc. Choose the correct matching.',
+    options: ['A–IV, B–I, C–II, D–III', 'A–IV, B–III, C–I, D–II', 'A–II, B–III, C–IV, D–I', 'A–III, B–I, C–IV, D–II'], acceptedOptionIndexes: [1],
+  },
+  60: {
+    text: 'Consider the following orders for elements Tl, In, Ga, Al and B: A. Atomic radius: B < Al < Ga < In < Tl. B. Electronegativity: Al < Ga < In < Tl < B. C. Density: Tl < In < Ga < Al < B. D. First ionisation energy: In < Al < Ga < Tl < B. The correct orders are',
+    options: ['A and C only', 'B and D only', 'A and B only', 'C and D only'], acceptedOptionIndexes: [1],
+  },
+  61: {
+    text: 'Statement I: CrO₃ is a stronger oxidising agent than MoO₃. Statement II: Cr(VI) is more stable than Mo(VI). Choose the correct statement combination.',
+    options: ['Both Statement I and Statement II are true', 'Both Statement I and Statement II are false', 'Statement I is true but Statement II is false', 'Statement I is false but Statement II is true'], acceptedOptionIndexes: [2],
+  },
+  62: {
+    text: 'Identify the diamagnetic octahedral complex ions from: A. [Mn(CN)₆]³⁻; B. [Co(NH₃)₆]³⁺; C. [Fe(CN)₆]⁴⁻; D. [Co(H₂O)₃F₃].',
+    options: ['B and C only', 'B and D only', 'A and D only', 'A and C only'], acceptedOptionIndexes: [1],
+  },
+  63: {
+    text: 'Which of the following compounds should not be used as primary standards in titrimetric analysis? A. Na₂Cr₂O₇; B. Oxalic acid; C. NaOH; D. FeSO₄·6H₂O; E. Sodium tetraborate.',
+    options: ['A, C and D only', 'C, D and E only', 'B and D only', 'D and E only'], acceptedOptionIndexes: [0],
+  },
+  64: {
+    text: 'In the Dumas method for estimation of nitrogen, 0.4 g of an organic compound gives 60 mL of nitrogen collected at 300 K and 715 mm Hg pressure. Aqueous tension at 300 K is 15 mm Hg. The percentage composition of nitrogen in the compound is',
+    options: ['17.46%', '15.71%', '20.95%', '7.85%'], acceptedOptionIndexes: [1],
+  },
+  65: {
+    text: 'Statement I: Hyperconjugation is not a permanent effect. Statement II: In general, a greater number of alkyl groups attached to a positively charged carbon atom gives greater hyperconjugative interaction and stabilisation of the cation. Choose the correct statement combination.',
+    options: ['Both Statement I and Statement II are true', 'Both Statement I and Statement II are false', 'Statement I is true but Statement II is false', 'Statement I is false but Statement II is true'], acceptedOptionIndexes: [0],
+  },
+  66: {
+    text: 'Choose the correct IUPAC name of the benzoic acid derivative shown, bearing nitro, hydroxy and bromo substituents at the indicated ring positions.',
+    options: ['2-Hydroxy-3-bromo-5-nitrobenzoic acid', '5-Nitro-3-bromo-2-hydroxybenzoic acid', '3-Bromo-4-hydroxy-1-nitrobenzoic acid', '3-Bromo-2-hydroxy-5-nitrobenzoic acid'], acceptedOptionIndexes: [3],
+  },
+  67: {
+    text: 'Bromobenzene is first treated with SO₃/H₂SO₄ and the major product A is then treated with Br₂/Fe to give major product B. Identify A and B.',
+    options: ['A: ortho-bromobenzenesulfonic acid; B: 2,6-dibromobenzenesulfonic acid', 'A: ortho-bromobenzenesulfonic acid; B: 2,5-dibromobenzenesulfonic acid', 'A: para-bromobenzenesulfonic acid; B: 2,4-dibromobenzenesulfonic acid with the additional Br adjacent to SO₃H', 'A: para-bromobenzenesulfonic acid; B: 2,4-dibromobenzenesulfonic acid with the additional Br ortho to the original Br'], acceptedOptionIndexes: [3],
+  },
+  68: {
+    text: 'The major product P formed when Ph–CO–CHO is heated with KOH is',
+    options: ['Ph–CH(OH)–CH₂OH', 'Ph–CH(OH)–COO⁻ K⁺', 'Ph–CO–CH₂OH', 'Ph–CO–COO⁻ K⁺'], acceptedOptionIndexes: [1],
+  },
+  69: {
+    text: 'Which reaction sequence gives predominantly 3,4,5-tribromoaniline?',
+    options: ['Aniline treated directly with Br₂/water', 'Nitrobenzene treated with Br₂/acetic acid, then Sn/HCl', 'p-Nitroaniline treated with excess Br₂/acetic acid, then NaNO₂/HCl/CuBr, then Sn/HCl', 'Benzene treated with Br₂/AlBr₃, then NH₃'], acceptedOptionIndexes: [2],
+  },
+  70: {
+    text: 'Fat-soluble vitamins among the following are: A. Vitamin B₁; B. Vitamin C; C. Vitamin E; D. Vitamin B₁₂; E. Vitamin K.',
+    options: ['A and B only', 'B and C only', 'C and E only', 'C and D only'], acceptedOptionIndexes: [2],
+  },
+  71: {
+    text: 'A perfect gas (0.1 mol) with Cᵥ = 1.50R, independent of temperature, undergoes the reversible transformation shown in the P–V diagram from point 1 to point 4: (1000 cm³, 1 atm) → (1000 cm³, 3 atm) → (2000 cm³, 3 atm) → (2000 cm³, 1 atm). Given R = 0.082 L atm K⁻¹ mol⁻¹, find the total work done in joules (nearest integer).',
+    correctValue: '304',
+  },
+  72: {
+    text: 'A sample of n-octane (1.14 g) is completely burnt in excess oxygen in a bomb calorimeter of heat capacity 5 kJ K⁻¹. The temperature of the calorimeter increases by 5 K. Find the magnitude of the heat of combustion of octane at constant volume in kJ mol⁻¹ (nearest integer).',
+    correctValue: '2500',
+  },
+  73: {
+    text: 'Among Sc, Mn, Co and Cu, identify the element with the highest enthalpy of atomisation. Find the spin-only magnetic moment of that element in its +2 oxidation state in BM (nearest integer).',
+    correctValue: '4',
+  },
+  74: {
+    text: 'X grams of nitrobenzene on nitration gives 4.2 g of m-dinitrobenzene. Given molar masses C = 12, H = 1, O = 16 and N = 14, find X in grams (nearest integer).',
+    correctValue: '3',
+  },
+  75: {
+    text: 'Find the total number of structural isomers possible for substituted benzene derivatives with molecular formula C₉H₁₂.',
+    correctValue: '8',
+  },
 }
 
 export const jeeMainSections = sectionDefinitions.map((section, sectionIndex) => ({
