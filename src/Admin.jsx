@@ -6,7 +6,14 @@ const QUESTION_KEY = 'nss-jee-questions-v1'
 const TEST_KEY = 'nss-jee-tests-v1'
 const RESOURCE_KEY = 'nss-jee-resources-v1'
 const read = (key) => { try { return JSON.parse(localStorage.getItem(key) || '[]') } catch { return [] } }
-const save = (key, value) => localStorage.setItem(key, JSON.stringify(value))
+const save = (key, value) => {
+  try {
+    localStorage.setItem(key, JSON.stringify(value))
+    return true
+  } catch {
+    return false
+  }
+}
 const blank = { subject: 'Physics', chapter: '', topic: '', difficulty: 'Medium', type: 'MCQ', statement: '', options: ['', '', '', ''], correctAnswer: 'A', marks: 4, negativeMarks: 1, solution: '', imageUrl: '' }
 
 function parseCSV(text) {
@@ -111,8 +118,22 @@ function Admin({ onExit }) {
     setQuestions((data || []).map((q) => ({ id: q.id, subject: q.subject, chapter: q.chapter, topic: q.topic || '', difficulty: q.difficulty, type: q.type, statement: q.statement, options: Array.isArray(q.options) ? q.options : [], correctAnswer: q.correct_answer || '', marks: Number(q.marks), negativeMarks: Number(q.negative_marks), solution: q.solution || '', imageUrl: q.image_url || '', createdAt: q.created_at })))
     return true
   }
-  const persistTests = (next) => { setTests(next); save(TEST_KEY, next) }
-  const persistResources = (next) => { setResources(next); save(RESOURCE_KEY, next) }
+  const persistTests = (next) => {
+    if (!save(TEST_KEY, next)) {
+      setNotice('Could not save test drafts in this browser. Check available storage and try again.')
+      return false
+    }
+    setTests(next)
+    return true
+  }
+  const persistResources = (next) => {
+    if (!save(RESOURCE_KEY, next)) {
+      setNotice('Could not save resources in this browser. Check available storage and try again.')
+      return false
+    }
+    setResources(next)
+    return true
+  }
   const update = (field, value) => setForm((old) => ({ ...old, [field]: value }))
   const saveQuestion = async (event) => {
     event.preventDefault()
@@ -142,14 +163,20 @@ function Admin({ onExit }) {
   const createTest = (event) => {
     event.preventDefault()
     if (!testForm.name.trim()) return
-    persistTests([...tests, { ...testForm, id: crypto.randomUUID?.() ?? String(Date.now()), status: 'Draft', createdAt: new Date().toISOString() }])
-    setTestForm({ name: '', examType: 'JEE Main', duration: 180, questionCount: 75, marks: 300 }); setNotice('Test draft created.')
+    const saved = persistTests([...tests, { ...testForm, id: crypto.randomUUID?.() ?? String(Date.now()), status: 'Draft', createdAt: new Date().toISOString() }])
+    if (saved) {
+      setTestForm({ name: '', examType: 'JEE Main', duration: 180, questionCount: 75, marks: 300 })
+      setNotice('Test draft created on this device.')
+    }
   }
   const addResource = (event) => {
     event.preventDefault()
     try { new URL(resourceForm.url) } catch { setNotice('Enter a valid resource URL.'); return }
-    persistResources([...resources, { ...resourceForm, id: crypto.randomUUID?.() ?? String(Date.now()) }])
-    setResourceForm({ subject: 'Physics', chapter: '', title: '', url: '' }); setNotice('Resource link saved on this device.')
+    const saved = persistResources([...resources, { ...resourceForm, id: crypto.randomUUID?.() ?? String(Date.now()) }])
+    if (saved) {
+      setResourceForm({ subject: 'Physics', chapter: '', title: '', url: '' })
+      setNotice('Resource link saved on this device.')
+    }
   }
   const exportTemplate = () => download('nss-jee-question-template.csv', [headers].map((r) => r.map(csvCell).join(',')).join('\n'))
   if (access === 'checking') return <div className="admin-page"><section className="admin-panel"><h2>Verifying administrator access...</h2><p>Please wait while permissions are checked.</p></section></div>
