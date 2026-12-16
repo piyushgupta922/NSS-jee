@@ -61,7 +61,7 @@ Do not use this prototype for real examinations or enter real student personal d
 
 ## Database migrations
 
-SQL migrations are in `supabase/migrations`. The initial schema migration is intended for a fresh project and is not safe to blindly rerun against a partially initialized database. For the existing project where migrations `0001`–`0006` are already applied, use the convenience bundle `supabase/SETUP_UPDATES_0007_TO_0012.sql` in Supabase SQL Editor; it contains migrations `0007`–`0012` in order. If `0003`–`0006` are not yet applied, apply the missing individual migrations in order first. Do not rerun `0001_initial_schema.sql` blindly.
+SQL migrations are in `supabase/migrations`. The initial schema migration is intended for a fresh project and is not safe to blindly rerun against a partially initialized database. For the existing project where migrations `0001`–`0006` are already applied, use the convenience bundle `supabase/SETUP_UPDATES_0007_TO_0013.sql` in Supabase SQL Editor; it contains migrations `0007`–`0013` in order. If `0003`–`0006` are not yet applied, apply the missing individual migrations in order first. Do not rerun `0001_initial_schema.sql` blindly.
 
 ## Quality checks
 
