@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { isSupabaseConfigured, supabase } from './lib/supabase'
 import './Auth.css'
 
 function Auth({ onClose, initialMode = 'login' }) {
   const [mode, setMode] = useState(initialMode)
+  useEffect(() => setMode(initialMode), [initialMode])
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
