@@ -4,3 +4,8 @@
 .admin-row-actions button{font-size:11px;padding:7px 10px}
 .admin-row-actions .danger{color:#a64b43}
 @media(max-width:700px){.admin-managed-row{align-items:flex-start;flex-direction:column}.admin-row-actions{justify-content:flex-start}}
+
+.admin-mentorship-list{display:grid;gap:10px}
+.admin-mentorship-list .admin-row{align-items:flex-start}
+.admin-mentorship-list .admin-row>div{display:grid;gap:6px}
+.admin-mentorship-list .admin-row p{margin:4px 0 0;color:#4f5d52;font-size:12px;line-height:1.6;white-space:pre-wrap}
