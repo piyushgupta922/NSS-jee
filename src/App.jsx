@@ -99,9 +99,17 @@ function App() {
     } : { id: attemptId, started_at: new Date().toISOString(), test })
   }
 
+  const exitStudentExam = async () => {
+    setActiveAttempt(null)
+    if (!session || !supabase) return
+    const { data, error } = await supabase.rpc('student_list_attempt_history')
+    if (!error) setAttemptHistory(data || [])
+    else setHistoryError(error.message)
+  }
+
   const closeMenu = () => setMenuOpen(false)
 
-  if (activeAttempt) return <StudentExam attempt={activeAttempt} onExit={() => setActiveAttempt(null)} />
+  if (activeAttempt) return <StudentExam attempt={activeAttempt} onExit={exitStudentExam} />
   if (examOpen) return <Exam onExit={() => setExamOpen(false)} />
   if (adminOpen) return <Admin onExit={() => setAdminOpen(false)} />
 
