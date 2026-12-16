@@ -183,7 +183,7 @@ function Admin({ onExit }) {
     else setTests(data || [])
     setTestForm({ name: '', examType: 'JEE Main', duration: 180, questionCount: 75, marks: 300 })
     setSelectedQuestionIds([])
-    setNotice(status === 'published' ? 'Test published to the student catalogue.' : 'Test draft saved to the shared database.')
+    setNotice(status === 'published' ? 'Test published in Supabase. Student catalogue integration is still pending.' : 'Test draft saved to the shared database.')
     setTestSaving(false)
   }
   const addResource = (event) => {
@@ -233,7 +233,7 @@ function Admin({ onExit }) {
         <div className="admin-form-actions wide"><button className="admin-primary" type="submit" disabled={testSaving}>{testSaving?'Saving…':'Save test draft'}</button><button type="button" disabled={testSaving} onClick={(event)=>saveTest(event,'published')}>Publish test</button></div>
       </form>
       <h3 className="admin-subheading">Saved tests ({tests.length})</h3>{tests.map((t)=><article className="admin-row" key={t.id}><div><b>{t.name}</b><span>{t.exam_type} · {t.duration_minutes} min · {t.question_count} questions · {t.total_marks} marks</span></div><span className="draft-pill">{t.status}</span></article>)}
-      <p className="admin-footnote">Tests are stored in the shared Supabase database. Publishing makes a test visible to signed-in students.</p>
+      <p className="admin-footnote">Tests and their question links are stored in Supabase. Student-facing catalogue and launch integration are the next implementation step.</p>
     </section>}
     {tab === 'resources' && <section className="admin-panel"><div className="admin-panel-heading"><div><h2>Chapter-wise resources</h2><p>Attach Drive, Docs, PDF or other study links to a subject and chapter.</p></div></div><form className="admin-form" onSubmit={addResource}><label>Subject<select value={resourceForm.subject} onChange={(e)=>setResourceForm({...resourceForm,subject:e.target.value})}><option>Physics</option><option>Chemistry</option><option>Mathematics</option></select></label><label>Chapter<input required value={resourceForm.chapter} onChange={(e)=>setResourceForm({...resourceForm,chapter:e.target.value})}/></label><label>Resource title<input required value={resourceForm.title} onChange={(e)=>setResourceForm({...resourceForm,title:e.target.value})}/></label><label>Resource URL<input type="url" required value={resourceForm.url} onChange={(e)=>setResourceForm({...resourceForm,url:e.target.value})}/></label><div className="admin-form-actions wide"><button className="admin-primary">Add resource</button></div></form><h3 className="admin-subheading">Saved links ({resources.length})</h3>{resources.map((r)=><article className="admin-row" key={r.id}><div><b>{r.subject} · {r.chapter}</b><a href={r.url} target="_blank" rel="noreferrer">{r.title}</a></div><button className="danger" onClick={()=>persistResources(resources.filter((x)=>x.id!==r.id))}>Remove</button></article>)}</section>}
     <footer className="admin-footer">NSS JEE Cell · Question bank: Supabase shared database · Test drafts/resources: local prototype</footer>
