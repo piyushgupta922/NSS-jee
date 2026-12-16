@@ -82,7 +82,7 @@ function Admin({ onExit }) {
     if (access !== 'allowed') return
     let active = true
     const loadTests = async () => {
-      const { data, error } = await supabase.rpc('admin_list_tests')
+      const { data, error } = await supabase.rpc('admin_list_tests_with_attempts')
       if (!active) return
       if (error) setDatabaseError('Could not load shared tests: ' + error.message + '. Apply migration 0003_test_delivery_functions.sql.')
       else setTests(data || [])
@@ -207,7 +207,7 @@ function Admin({ onExit }) {
       setTestSaving(false)
       return
     }
-    const { data, error: listError } = await supabase.rpc('admin_list_tests')
+    const { data, error: listError } = await supabase.rpc('admin_list_tests_with_attempts')
     if (listError) setDatabaseError(listError.message)
     else setTests(data || [])
     setTestForm({ name: '', examType: 'JEE Main', duration: 180, questionCount: 75, marks: 300 })
@@ -267,7 +267,7 @@ function Admin({ onExit }) {
     const { error } = await supabase.rpc('admin_set_test_status', { p_test_id: id, p_status: status })
     if (error) setDatabaseError(error.message)
     else {
-      const { data, error: listError } = await supabase.rpc('admin_list_tests')
+      const { data, error: listError } = await supabase.rpc('admin_list_tests_with_attempts')
       if (listError) setDatabaseError(listError.message)
       else { setTests(data || []); setNotice('Test status updated.') }
     }
@@ -315,7 +315,7 @@ function Admin({ onExit }) {
         <div className="wide"><h3>Select questions ({selectedQuestionIds.length} selected)</h3><div className="admin-question-list">{questions.map((q)=><label key={q.id} className="admin-row"><input type="checkbox" checked={selectedQuestionIds.includes(q.id)} onChange={(e)=>setSelectedQuestionIds((old)=>e.target.checked?[...old,q.id]:old.filter((id)=>id!==q.id))}/><span><b>{q.subject} · {q.chapter}</b><small>{q.statement}</small></span></label>)}</div></div>
         <div className="admin-form-actions wide"><button className="admin-primary" type="submit" disabled={testSaving}>{testSaving?'Saving…':editingTestId?'Update test draft':'Save test draft'}</button><button type="button" disabled={testSaving} onClick={(event)=>saveTest(event,'published')}>{editingTestId?'Update & publish':'Publish test'}</button>{editingTestId && <button type="button" disabled={testSaving} onClick={()=>{setEditingTestId(null);setTestForm({name:'',examType:'JEE Main',duration:180,questionCount:75,marks:300});setSelectedQuestionIds([])}}>Cancel edit</button>}</div>
       </form>
-      <h3 className="admin-subheading">Saved tests ({tests.length})</h3>{tests.map((t)=><article className="admin-row admin-managed-row" key={t.id}><div><b>{t.name}</b><span>{t.exam_type} · {t.duration_minutes} min · {t.question_count} questions · {t.total_marks} marks</span><span className="draft-pill">{t.status}</span></div><div className="admin-row-actions">{t.status !== 'published' && <button onClick={()=>changeTestStatus(t.id,'published')}>Publish</button>}{t.status === 'published' && <button onClick={()=>changeTestStatus(t.id,'closed')}>Close</button>}{t.status === 'closed' && <button onClick={()=>changeTestStatus(t.id,'draft')}>Reopen as draft</button>}<button onClick={()=>editTest(t.id)}>Edit</button><button className="danger" onClick={()=>deleteTest(t.id)}>Delete</button></div></article>)}
+      <h3 className="admin-subheading">Saved tests ({tests.length})</h3>{tests.map((t)=><article className="admin-row admin-managed-row" key={t.id}><div><b>{t.name}</b><span>{t.exam_type} · {t.duration_minutes} min · {t.question_count} questions · {t.total_marks} marks · {t.attempt_count} attempts</span><span className="draft-pill">{t.status}</span></div><div className="admin-row-actions">{t.status !== 'published' && <button onClick={()=>changeTestStatus(t.id,'published')}>Publish</button>}{t.status === 'published' && <button onClick={()=>changeTestStatus(t.id,'closed')}>Close</button>}{t.status === 'closed' && <button onClick={()=>changeTestStatus(t.id,'draft')}>Reopen as draft</button>}<button onClick={()=>editTest(t.id)} disabled={Number(t.attempt_count)>0} title={Number(t.attempt_count)>0?'Tests with attempts are locked':'Edit test'}>Edit</button><button className="danger" onClick={()=>deleteTest(t.id)}>Delete</button></div></article>)}
       <p className="admin-footnote">Tests with student attempts cannot be deleted or have their content changed. Close them to stop new attempts while preserving results.</p>
     </section>}
     {tab === 'resources' && <section className="admin-panel"><div className="admin-panel-heading"><div><h2>Chapter-wise resources</h2><p>Attach Drive, Docs, PDF or other study links to a subject and chapter.</p></div></div><form className="admin-form" onSubmit={addResource}><label>Subject<select value={resourceForm.subject} onChange={(e)=>setResourceForm({...resourceForm,subject:e.target.value})}><option>Physics</option><option>Chemistry</option><option>Mathematics</option></select></label><label>Chapter<input required value={resourceForm.chapter} onChange={(e)=>setResourceForm({...resourceForm,chapter:e.target.value})}/></label><label>Resource title<input required value={resourceForm.title} onChange={(e)=>setResourceForm({...resourceForm,title:e.target.value})}/></label><label>Resource URL<input type="url" required value={resourceForm.url} onChange={(e)=>setResourceForm({...resourceForm,url:e.target.value})}/></label><div className="admin-form-actions wide"><button className="admin-primary" disabled={resourceSaving}>{resourceSaving?'Saving…':editingResourceId?'Update resource':'Add shared resource'}</button>{editingResourceId && <button type="button" onClick={()=>{setEditingResourceId(null);setResourceForm({subject:'Physics',chapter:'',title:'',url:''})}}>Cancel edit</button>}</div></form><h3 className="admin-subheading">Shared resources ({resources.length})</h3>{resources.map((r)=><article className="admin-row" key={r.id}><div><b>{r.subject} · {r.chapter}</b><a href={r.url} target="_blank" rel="noreferrer">{r.title}</a></div><div className="admin-row-actions"><button onClick={()=>editResource(r)}>Edit</button><button onClick={()=>setResourceVisibility(r)}>{r.is_published?'Unpublish':'Publish'}</button><button className="danger" onClick={()=>removeResource(r.id)}>Remove</button></div></article>)}</section>}
