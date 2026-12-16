@@ -36,8 +36,8 @@ Never put a Supabase service-role key in a browser application or commit local e
 - Admin role check through the Supabase `profiles` table.
 - Admin question-bank read/write/delete through admin-only database RPC functions; answer keys are stored in the private schema.
 - CSV question import/export for the admin question bank.
-- Browser-local test metadata drafts and chapter resource links.
-- A bundled JEE Main practice interface with instructions, question navigation, answer palette, review markers, countdown timer, and submission confirmation.
+- Shared test drafts and published tests stored in Supabase; chapter resource links remain browser-local.
+- A bundled JEE Main paper preview plus a dynamic student exam interface for published tests, with question navigation, answer palette, review markers, countdown timer, answer autosaving, submission, and server-side evaluation.
 - Links to official JEE Main and JEE Advanced paper archives.
 
 ## Important limitations — not production-ready
@@ -45,12 +45,12 @@ Never put a Supabase service-role key in a browser application or commit local e
 This repository is a development prototype, not a live examination service.
 
 - Test drafts and resource links remain in the current browser's local storage. They are not shared across devices or users.
-- Test drafts are not yet converted into published tests backed by the Supabase `tests` and `test_questions` tables.
-- The student test catalogue is currently static. Only the bundled local paper preview opens the current exam interface.
+- Published tests can be launched by signed-in students. Attempt recovery after a browser refresh and full attempt-history dashboards still need implementation.
+- The catalogue still contains informational links for official archives and in-preparation mock cards; only tests actually published by an administrator appear in the live catalogue.
 - The bundled paper is incomplete: only transcribed questions can be attempted. Missing question content must not be replaced with invented content.
-- The current exam answers and timer are held in browser memory; attempts are not persisted to Supabase.
+- Dynamic published-test answers are saved to Supabase and evaluated server-side. The bundled local paper preview remains a separate demo and is not persisted.
 - The current result screen records response counts only. It does not calculate an official score because a verified answer key is not bundled.
-- Secure server-side exam delivery, timing, submission, and scoring are still required. Never expose private answer keys to student clients.
+- Secure delivery and scoring RPCs are implemented for published tests. Server-side attempt recovery, robust autosave retry, and full security review remain before production use. Never expose private answer keys to student clients.
 - Mentorship registration and student-facing resource browsing need end-to-end verification.
 
 Do not use this prototype for real examinations or enter real student personal data until the production backend, access controls, persistence, and security review are complete.
