@@ -277,3 +277,14 @@
 .exam-page.exam-high-contrast .exam-question-card,.exam-page.exam-high-contrast .exam-sidebar{border:2px solid #111}
 .exam-page.exam-high-contrast .question-prompt,.exam-page.exam-high-contrast .answer-choice{color:#111}
 .exam-page.exam-high-contrast .answer-choice.answer-selected{background:#111;color:#fff;border-color:#111}
+
+.result-dialog{max-height:90vh;overflow:auto}
+.paper-answer-review{margin:18px 0;text-align:left;border:1px solid #e2e8e3;border-radius:12px}
+.paper-answer-review summary{padding:14px 16px;font-weight:700;cursor:pointer;color:#185b45}
+.paper-answer-review>div{max-height:42vh;overflow:auto;padding:0 16px 12px}
+.paper-answer-review article{padding:14px 0;border-top:1px solid #e9eee9}
+.paper-answer-review article header{display:flex;justify-content:space-between;gap:12px;font-size:.82rem}
+.paper-answer-review article header span{font-weight:700}
+.paper-answer-review .correct{color:#24734f}.paper-answer-review .incorrect{color:#b44d44}.paper-answer-review .unattempted{color:#777}
+.paper-answer-review article p{font-size:.86rem;line-height:1.55;white-space:pre-wrap}
+.paper-answer-review article>div{display:grid;gap:6px;font-size:.82rem}
