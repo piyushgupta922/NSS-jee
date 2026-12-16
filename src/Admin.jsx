@@ -4,7 +4,6 @@ import { isSupabaseConfigured, supabase } from './lib/supabase'
 
 const QUESTION_KEY = 'nss-jee-questions-v1'
 const TEST_KEY = 'nss-jee-tests-v1'
-const RESOURCE_KEY = 'nss-jee-resources-v1'
 const read = (key) => { try { return JSON.parse(localStorage.getItem(key) || '[]') } catch { return [] } }
 const save = (key, value) => {
   try {
@@ -78,6 +77,8 @@ function Admin({ onExit }) {
   const [selectedQuestionIds, setSelectedQuestionIds] = useState([])
   const [testSaving, setTestSaving] = useState(false)
   const [resourceForm, setResourceForm] = useState({ subject: 'Physics', chapter: '', title: '', url: '' })
+  const [editingTestId, setEditingTestId] = useState(null)
+  const [resourceSaving, setResourceSaving] = useState(false)
   const [notice, setNotice] = useState('')
   const [editingId, setEditingId] = useState(null)
   const [search, setSearch] = useState('')
@@ -97,6 +98,18 @@ function Admin({ onExit }) {
     return () => { active = false }
   }, [access])
 
+  useEffect(() => {
+    if (access !== 'allowed') return
+    let active = true
+    const loadResources = async () => {
+      const { data, error } = await supabase.rpc('admin_list_resources')
+      if (!active) return
+      if (error) setDatabaseError('Could not load shared resources: ' + error.message + '. Apply migration 0007_admin_lifecycle_and_shared_resources.sql.')
+      else setResources(data || [])
+    }
+    loadResources()
+    return () => { active = false }
+  }, [access])
   useEffect(() => {
     if (access !== 'allowed') return
     let active = true
@@ -133,22 +146,6 @@ function Admin({ onExit }) {
     setQuestions((data || []).map((q) => ({ id: q.id, subject: q.subject, chapter: q.chapter, topic: q.topic || '', difficulty: q.difficulty, type: q.type, statement: q.statement, options: Array.isArray(q.options) ? q.options : [], correctAnswer: q.correct_answer || '', marks: Number(q.marks), negativeMarks: Number(q.negative_marks), solution: q.solution || '', imageUrl: q.image_url || '', createdAt: q.created_at })))
     return true
   }
-  const persistTests = (next) => {
-    if (!save(TEST_KEY, next)) {
-      setNotice('Could not save test drafts in this browser. Check available storage and try again.')
-      return false
-    }
-    setTests(next)
-    return true
-  }
-  const persistResources = (next) => {
-    if (!save(RESOURCE_KEY, next)) {
-      setNotice('Could not save resources in this browser. Check available storage and try again.')
-      return false
-    }
-    setResources(next)
-    return true
-  }
   const update = (field, value) => setForm((old) => ({ ...old, [field]: value }))
   const saveQuestion = async (event) => {
     event.preventDefault()
@@ -182,7 +179,7 @@ function Admin({ onExit }) {
     setTestSaving(true)
     setNotice('')
     const { error } = await supabase.rpc('admin_save_test', {
-      p_test_id: null,
+      p_test_id: editingTestId,
       p_payload: { name: testForm.name.trim(), examType: testForm.examType, duration: testForm.duration, marks: testForm.marks, status },
       p_question_ids: selectedQuestionIds
     })
@@ -196,17 +193,65 @@ function Admin({ onExit }) {
     else setTests(data || [])
     setTestForm({ name: '', examType: 'JEE Main', duration: 180, questionCount: 75, marks: 300 })
     setSelectedQuestionIds([])
+    setEditingTestId(null)
     setNotice(status === 'published' ? 'Test published. Signed-in students can now find it in the published test catalogue.' : 'Test draft saved to the shared database.')
     setTestSaving(false)
   }
-  const addResource = (event) => {
+  const addResource = async (event) => {
     event.preventDefault()
-    try { new URL(resourceForm.url) } catch { setNotice('Enter a valid resource URL.'); return }
-    const saved = persistResources([...resources, { ...resourceForm, id: crypto.randomUUID?.() ?? String(Date.now()) }])
-    if (saved) {
-      setResourceForm({ subject: 'Physics', chapter: '', title: '', url: '' })
-      setNotice('Resource link saved on this device.')
+    try {
+      const parsed = new URL(resourceForm.url)
+      if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error('Invalid protocol')
+    } catch { setNotice('Enter a valid HTTP or HTTPS resource URL.'); return }
+    setResourceSaving(true)
+    const { error } = await supabase.rpc('admin_save_resource', {
+      p_resource_id: null,
+      p_payload: { ...resourceForm, isPublished: true }
+    })
+    if (error) setDatabaseError(error.message)
+    else {
+      const { data, error: listError } = await supabase.rpc('admin_list_resources')
+      if (listError) setDatabaseError(listError.message)
+      else { setResources(data || []); setResourceForm({ subject: 'Physics', chapter: '', title: '', url: '' }); setNotice('Resource saved to the shared database.') }
     }
+    setResourceSaving(false)
+  }
+  const removeResource = async (id) => {
+    if (!window.confirm('Remove this shared resource?')) return
+    const { error } = await supabase.rpc('admin_delete_resource', { p_resource_id: id })
+    if (error) setDatabaseError(error.message)
+    else setResources((old) => old.filter((resource) => resource.id !== id))
+  }
+  const editTest = async (id) => {
+    setTestSaving(true)
+    const { data, error } = await supabase.rpc('admin_get_test_for_edit', { p_test_id: id })
+    const row = Array.isArray(data) ? data[0] : data
+    if (error) setDatabaseError(error.message)
+    else if (!row) setNotice('Test not found.')
+    else if (Number(row.attempt_count) > 0) setNotice('This test already has student attempts. Its questions and settings are locked; close it instead.')
+    else {
+      setEditingTestId(row.id)
+      setTestForm({ name: row.name, examType: row.exam_type, duration: row.duration_minutes, questionCount: row.question_ids.length, marks: row.total_marks })
+      setSelectedQuestionIds(row.question_ids || [])
+      setNotice('Editing test draft. Save changes or publish when ready.')
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    }
+    setTestSaving(false)
+  }
+  const changeTestStatus = async (id, status) => {
+    const { error } = await supabase.rpc('admin_set_test_status', { p_test_id: id, p_status: status })
+    if (error) setDatabaseError(error.message)
+    else {
+      const { data, error: listError } = await supabase.rpc('admin_list_tests')
+      if (listError) setDatabaseError(listError.message)
+      else { setTests(data || []); setNotice('Test status updated.') }
+    }
+  }
+  const deleteTest = async (id) => {
+    if (!window.confirm('Permanently delete this test? Tests with student attempts cannot be deleted.')) return
+    const { error } = await supabase.rpc('admin_delete_test', { p_test_id: id })
+    if (error) setDatabaseError(error.message)
+    else { setTests((old) => old.filter((test) => test.id !== id)); setNotice('Test deleted.') }
   }
   const exportTemplate = () => download('nss-jee-question-template.csv', [headers].map((r) => r.map(csvCell).join(',')).join('\n'))
   if (access === 'checking') return <div className="admin-page"><section className="admin-panel"><h2>Verifying administrator access...</h2><p>Please wait while permissions are checked.</p></section></div>
@@ -236,20 +281,20 @@ function Admin({ onExit }) {
       <div className="admin-list-heading"><h3>Saved questions ({questions.length})</h3><input value={search} onChange={(e)=>setSearch(e.target.value)} placeholder="Search questions..." /></div>
       <div className="admin-question-list">{filtered.map((q)=><article key={q.id}><div><span>{q.subject} · {q.chapter} · {q.difficulty}</span><b>{q.statement}</b><small>{q.type} · Answer: {q.correctAnswer} · +{q.marks} / −{q.negativeMarks}</small></div><div><button onClick={()=>editQuestion(q)}>Edit</button><button className="danger" onClick={()=>removeQuestion(q.id)}>Delete</button></div></article>)}</div>
     </section>}
-    {tab === 'tests' && <section className="admin-panel"><div className="admin-panel-heading"><div><h2>Test builder</h2><p>Create tests from your shared question bank and publish them for students.</p></div><span className="admin-count">{questions.length} questions available</span></div>
+    {tab === 'tests' && <section className="admin-panel"><div className="admin-panel-heading"><div><h2>{editingTestId ? 'Edit test' : 'Test builder'}</h2><p>Create, edit, publish, close or delete tests. Tests with student attempts are protected from content changes.</p></div><span className="admin-count">{questions.length} questions available</span></div>
       <form className="admin-form" onSubmit={(event)=>saveTest(event,'draft')}>
         <label className="wide">Test name<input required value={testForm.name} onChange={(e)=>setTestForm({...testForm,name:e.target.value})} placeholder="e.g. JEE Main Full Syllabus Test 01" /></label>
         <label>Exam type<select value={testForm.examType} onChange={(e)=>setTestForm({...testForm,examType:e.target.value})}><option>JEE Main</option><option>JEE Advanced</option></select></label>
         <label>Duration (minutes)<input type="number" min="1" value={testForm.duration} onChange={(e)=>setTestForm({...testForm,duration:Number(e.target.value)})}/></label>
         <label>Total marks<input type="number" min="1" value={testForm.marks} onChange={(e)=>setTestForm({...testForm,marks:Number(e.target.value)})}/></label>
         <div className="wide"><h3>Select questions ({selectedQuestionIds.length} selected)</h3><div className="admin-question-list">{questions.map((q)=><label key={q.id} className="admin-row"><input type="checkbox" checked={selectedQuestionIds.includes(q.id)} onChange={(e)=>setSelectedQuestionIds((old)=>e.target.checked?[...old,q.id]:old.filter((id)=>id!==q.id))}/><span><b>{q.subject} · {q.chapter}</b><small>{q.statement}</small></span></label>)}</div></div>
-        <div className="admin-form-actions wide"><button className="admin-primary" type="submit" disabled={testSaving}>{testSaving?'Saving…':'Save test draft'}</button><button type="button" disabled={testSaving} onClick={(event)=>saveTest(event,'published')}>Publish test</button></div>
+        <div className="admin-form-actions wide"><button className="admin-primary" type="submit" disabled={testSaving}>{testSaving?'Saving…':editingTestId?'Update test draft':'Save test draft'}</button><button type="button" disabled={testSaving} onClick={(event)=>saveTest(event,'published')}>{editingTestId?'Update & publish':'Publish test'}</button>{editingTestId && <button type="button" disabled={testSaving} onClick={()=>{setEditingTestId(null);setTestForm({name:'',examType:'JEE Main',duration:180,questionCount:75,marks:300});setSelectedQuestionIds([])}}>Cancel edit</button>}</div>
       </form>
-      <h3 className="admin-subheading">Saved tests ({tests.length})</h3>{tests.map((t)=><article className="admin-row" key={t.id}><div><b>{t.name}</b><span>{t.exam_type} · {t.duration_minutes} min · {t.question_count} questions · {t.total_marks} marks</span></div><span className="draft-pill">{t.status}</span></article>)}
-      <p className="admin-footnote">Tests and their question links are stored in Supabase. Student-facing catalogue and launch integration are the next implementation step.</p>
+      <h3 className="admin-subheading">Saved tests ({tests.length})</h3>{tests.map((t)=><article className="admin-row admin-managed-row" key={t.id}><div><b>{t.name}</b><span>{t.exam_type} · {t.duration_minutes} min · {t.question_count} questions · {t.total_marks} marks</span><span className="draft-pill">{t.status}</span></div><div className="admin-row-actions">{t.status !== 'published' && <button onClick={()=>changeTestStatus(t.id,'published')}>Publish</button>}{t.status === 'published' && <button onClick={()=>changeTestStatus(t.id,'closed')}>Close</button>}{t.status === 'closed' && <button onClick={()=>changeTestStatus(t.id,'draft')}>Reopen as draft</button>}<button onClick={()=>editTest(t.id)}>Edit</button><button className="danger" onClick={()=>deleteTest(t.id)}>Delete</button></div></article>)}
+      <p className="admin-footnote">Tests with student attempts cannot be deleted or have their content changed. Close them to stop new attempts while preserving results.</p>
     </section>}
-    {tab === 'resources' && <section className="admin-panel"><div className="admin-panel-heading"><div><h2>Chapter-wise resources</h2><p>Attach Drive, Docs, PDF or other study links to a subject and chapter.</p></div></div><form className="admin-form" onSubmit={addResource}><label>Subject<select value={resourceForm.subject} onChange={(e)=>setResourceForm({...resourceForm,subject:e.target.value})}><option>Physics</option><option>Chemistry</option><option>Mathematics</option></select></label><label>Chapter<input required value={resourceForm.chapter} onChange={(e)=>setResourceForm({...resourceForm,chapter:e.target.value})}/></label><label>Resource title<input required value={resourceForm.title} onChange={(e)=>setResourceForm({...resourceForm,title:e.target.value})}/></label><label>Resource URL<input type="url" required value={resourceForm.url} onChange={(e)=>setResourceForm({...resourceForm,url:e.target.value})}/></label><div className="admin-form-actions wide"><button className="admin-primary">Add resource</button></div></form><h3 className="admin-subheading">Saved links ({resources.length})</h3>{resources.map((r)=><article className="admin-row" key={r.id}><div><b>{r.subject} · {r.chapter}</b><a href={r.url} target="_blank" rel="noreferrer">{r.title}</a></div><button className="danger" onClick={()=>persistResources(resources.filter((x)=>x.id!==r.id))}>Remove</button></article>)}</section>}
-    <footer className="admin-footer">NSS JEE Cell · Question bank/tests: Supabase shared database · Resources: browser-local prototype</footer>
+    {tab === 'resources' && <section className="admin-panel"><div className="admin-panel-heading"><div><h2>Chapter-wise resources</h2><p>Attach Drive, Docs, PDF or other study links to a subject and chapter.</p></div></div><form className="admin-form" onSubmit={addResource}><label>Subject<select value={resourceForm.subject} onChange={(e)=>setResourceForm({...resourceForm,subject:e.target.value})}><option>Physics</option><option>Chemistry</option><option>Mathematics</option></select></label><label>Chapter<input required value={resourceForm.chapter} onChange={(e)=>setResourceForm({...resourceForm,chapter:e.target.value})}/></label><label>Resource title<input required value={resourceForm.title} onChange={(e)=>setResourceForm({...resourceForm,title:e.target.value})}/></label><label>Resource URL<input type="url" required value={resourceForm.url} onChange={(e)=>setResourceForm({...resourceForm,url:e.target.value})}/></label><div className="admin-form-actions wide"><button className="admin-primary" disabled={resourceSaving}>{resourceSaving?'Saving…':'Add shared resource'}</button></div></form><h3 className="admin-subheading">Shared resources ({resources.length})</h3>{resources.map((r)=><article className="admin-row" key={r.id}><div><b>{r.subject} · {r.chapter}</b><a href={r.url} target="_blank" rel="noreferrer">{r.title}</a></div><button className="danger" onClick={()=>removeResource(r.id)}>Remove</button></article>)}</section>}
+    <footer className="admin-footer">NSS JEE Cell · Question bank, tests and resources: Supabase shared database</footer>
   </div>
 }
 export default Admin
