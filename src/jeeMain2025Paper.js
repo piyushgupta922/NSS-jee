@@ -110,6 +110,106 @@ const typedQuestions = {
     text: 'If limₓ→₀ (tan x / x)^(1/x²) = p, find 96 logₑ p.',
     correctValue: '32',
   },
+  26: {
+    text: 'Match List I with List II: A. Boltzmann constant; B. Coefficient of viscosity; C. Planck’s constant; D. Thermal conductivity. I. ML²T⁻¹; II. MLT⁻³K⁻¹; III. ML²T⁻²K⁻¹; IV. ML⁻¹T⁻¹. Choose the correct matching.',
+    options: ['A–III, B–IV, C–I, D–II', 'A–III, B–II, C–I, D–IV', 'A–III, B–IV, C–II, D–I', 'A–II, B–III, C–IV, D–I'], acceptedOptionIndexes: [0],
+  },
+  27: {
+    text: 'A particle is projected with velocity u so that its horizontal range is three times the maximum height attained by it. If the horizontal range is nu²/(25g), where g is acceleration due to gravity, find n.',
+    options: ['6', '12', '18', '24'], acceptedOptionIndexes: [3],
+  },
+  28: {
+    text: 'A particle moves along the x-axis with displacement x varying with time t according to x = c₀(t² − 2) + c(t − 2)², where c₀ and c are constants of appropriate dimensions. Which statement is correct?',
+    options: ['The initial velocity is 4c', 'The acceleration is 2c₀', 'The acceleration is 2c', 'The acceleration is 2(c + c₀)'], acceptedOptionIndexes: [3],
+  },
+  29: {
+    text: 'Two blocks A and B of masses m₁ = 10 kg and m₂ = 5 kg are placed on a frictionless table. A moves at 3 m/s towards B, which is at rest. A spring of constant k = 3000 N/m is attached to B. After collision, the blocks move together with the spring in constant-compression state. Neglect the spring mass. Find the compression of the spring.',
+    options: ['0.4 m', '0.3 m', '0.2 m', '0.1 m'], acceptedOptionIndexes: [3],
+  },
+  30: {
+    text: 'Two cylindrical vessels of equal cross-sectional area 2 m² contain water up to heights 10 m and 6 m, respectively. If the vessels are connected at their bottoms, find the work done by gravity. (Density of water = 10³ kg/m³; g = 10 m/s².)',
+    options: ['4 × 10⁴ J', '6 × 10⁴ J', '8 × 10⁴ J', '1 × 10⁵ J'], acceptedOptionIndexes: [2],
+  },
+  31: {
+    text: 'A block of mass 1 kg moving along the x-axis at 10 m/s enters a rough region from x = 0.1 m to x = 1.9 m. The retarding force is Fᵣ = −kx N, where k = 10 N/m. Find the final speed as the block crosses the rough region.',
+    options: ['10 m/s', '8 m/s', '6 m/s', '4 m/s'], acceptedOptionIndexes: [1],
+  },
+  32: {
+    text: 'A solid steel ball of diameter 3.6 mm acquires terminal velocity 2.45 × 10⁻² m/s while falling under gravity through an oil of density 925 kg/m³. Take density of steel as 7825 kg/m³ and g = 9.8 m/s². The viscosity of the oil in SI units is',
+    options: ['1.68 Pa·s', '1.99 Pa·s', '2.18 Pa·s', '2.38 Pa·s'], acceptedOptionIndexes: [1],
+  },
+  33: {
+    text: 'An ideal gas is initially at pressure P₀ and volume V₀. It is isothermally expanded to four times its initial volume, then isobarically compressed to its original volume. Finally, it is cooled isochorically to its initial state. The amount of heat exchanged in this process is',
+    options: ['P₀V₀(2 ln 2 − 0.75)', 'P₀V₀(ln 2 − 0.75)', 'P₀V₀(2 ln 2 − 0.25)', 'P₀V₀(ln 2 − 0.25)'], acceptedOptionIndexes: [0],
+  },
+  34: {
+    text: 'The pressure of an ideal gas contained in a closed vessel increases by 0.4% when heated by 1°C. Its initial temperature must be',
+    options: ['250°C', '2500 K', '25°C', '250 K'], acceptedOptionIndexes: [3],
+  },
+  35: {
+    text: 'In a resonance experiment, two air columns closed at one end, of lengths 100 cm and 120 cm, give 15 beats per second when each sounds in its fundamental mode. The velocity of sound in air is',
+    options: ['360 m/s', '340 m/s', '335 m/s', '370 m/s'], acceptedOptionIndexes: [0],
+  },
+  36: {
+    text: 'A magnetic dipole experiences a torque of 80√3 N·m in a uniform magnetic field when its dipole moment makes an angle of 60° with the field. The potential energy of the dipole is',
+    options: ['80 J', '−80 J', '−40√3 J', '−60 J'], acceptedOptionIndexes: [1],
+  },
+  37: {
+    text: 'An electric bulb rated 100 W–220 V is connected to an AC source of RMS voltage 220 V. The peak value of current through the bulb is',
+    options: ['0.45 A', '0.32 A', '0.64 A', '2.2 A'], acceptedOptionIndexes: [0],
+  },
+  38: {
+    text: 'A 100 pF capacitor is charged to 60 V using a battery, and the battery is removed. A second uncharged capacitor is connected to the first in parallel. If the final voltage across the second capacitor is 20 V, its capacitance is',
+    options: ['100 pF', '200 pF', '600 pF', '400 pF'], acceptedOptionIndexes: [1],
+  },
+  39: {
+    text: 'A motor operating on 100 V draws a current of 1 A. If the efficiency of the motor is 91.6%, the loss of power in units of cal/s is',
+    options: ['6.2', '8.4', '4', '2'], acceptedOptionIndexes: [3],
+  },
+  40: {
+    text: 'Assertion A: If oxygen ion O²⁻ and hydrogen ion H⁺ enter a magnetic field normally with equal momentum, the path of O²⁻ has a smaller curvature than that of H⁺. Reason R: A proton with the same linear momentum as an electron forms a path of smaller radius of curvature on entering a uniform magnetic field perpendicularly. Choose the correct assertion–reason option.',
+    options: ['Both A and R are true, and R is the correct explanation of A', 'Both A and R are true, but R is not the correct explanation of A', 'A is true but R is false', 'A is false but R is true'], acceptedOptionIndexes: [2],
+  },
+  41: {
+    text: 'Two monochromatic light beams have intensities in the ratio 1:9. In an interference pattern obtained by these beams, the ratio of maximum to minimum intensity is',
+    options: ['4:1', '3:1', '8:1', '9:1'], acceptedOptionIndexes: [0],
+  },
+  42: {
+    text: 'Monochromatic light of frequency 5 × 10¹⁴ Hz travelling through air is incident on a medium of refractive index 2. The wavelength of the refracted light is',
+    options: ['300 nm', '400 nm', '500 nm', '600 nm'], acceptedOptionIndexes: [0],
+  },
+  43: {
+    text: 'In Young’s double-slit interference experiment, the width of one slit is half that of the other slit. The ratio of maximum to minimum intensity in the interference pattern is',
+    options: ['3:1', '(3 + 2√2):(3 − 2√2)', '(2√2 + 1):(2√2 − 1)', '9:1'], acceptedOptionIndexes: [1],
+  },
+  44: {
+    text: 'Assertion A: The Bohr model is applicable to hydrogen and hydrogen-like atoms only. Reason R: The formulation of the Bohr model does not include repulsive force between electrons. Choose the correct assertion–reason option.',
+    options: ['Both A and R are true, and R is the correct explanation of A', 'Both A and R are true, but R is not the correct explanation of A', 'A is true but R is false', 'A is false but R is true'], acceptedOptionIndexes: [0],
+  },
+  45: {
+    text: 'The circuit has inputs A and B connected to an OR gate, whose output and input A are connected to an AND gate producing C. Choose the truth table for C.',
+    options: ['A,B,C: 0,0,0; 0,1,0; 1,0,1; 1,1,1', 'A,B,C: 0,0,0; 1,0,0; 0,1,0; 1,1,1', 'A,B,C: 0,0,1; 0,1,0; 1,0,0; 1,1,0', 'A,B,C: 0,0,1; 1,0,0; 0,1,0; 1,1,0'], acceptedOptionIndexes: [0],
+  },
+  46: {
+    text: 'A physical quantity C is related to four other quantities by C = pq²/(r³√s). The percentage errors in p, q, r and s are 1%, 2%, 3% and 2%, respectively. Find the percentage error in C.',
+    correctValue: '15',
+  },
+  47: {
+    text: 'The excess pressure inside soap bubble A in air is half the excess pressure inside soap bubble B. If the volume of bubble A is n times the volume of bubble B, find n.',
+    correctValue: '8',
+  },
+  48: {
+    text: 'Two cells of emfs 1 V and 2 V and internal resistances 2 Ω and 1 Ω, respectively, are connected in series with an external resistance of 6 Ω. The total current is I₁. The same cells are then connected in parallel to the same external resistance, giving current I₂. If I₁/I₂ = x/3, find x.',
+    correctValue: '4',
+  },
+  49: {
+    text: 'Light from a point source in air falls on a spherical glass surface of refractive index 1.5 and radius of curvature 50 cm. The image is formed at a distance of 200 cm from the glass surface inside the glass. Find the magnitude of the distance of the light source from the glass surface in metres.',
+    correctValue: '4',
+  },
+  50: {
+    text: 'An electron in a hydrogen atom initially in the fourth excited state makes a transition to the nth energy state by emitting a photon of energy 2.86 eV. Find the integer n.',
+    correctValue: '2',
+  },
 }
 
 export const jeeMainSections = sectionDefinitions.map((section, sectionIndex) => ({
