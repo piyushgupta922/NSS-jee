@@ -3,9 +3,32 @@ import { jeeMainPaper } from '../src/jeeMain2025Paper.js'
 import { calculatePaperScore } from '../src/lib/paperScoring.js'
 
 const questions = jeeMainPaper.sections.flatMap((section) => section.questions)
+const expectedMcqAnswers = {
+  1: 1, 2: 3, 3: 1, 4: 2, 5: 1, 6: 1, 7: 2, 8: 3, 9: 0, 10: 0,
+  11: 3, 12: 0, 13: 0, 14: 2, 15: 1, 16: 2, 17: 0, 18: 2, 19: 1, 20: 3,
+  26: 0, 27: 3, 28: 3, 29: 3, 30: 2, 31: 1, 32: 1, 33: 0, 34: 3, 35: 0,
+  36: 1, 37: 2, 38: 1, 39: 3, 40: 2, 41: 0, 42: 0, 43: 1, 44: 0, 45: 0,
+  51: 1, 52: 0, 53: 0, 54: 0, 55: 1, 56: 2, 57: 1, 58: 2, 59: 1, 60: 1,
+  61: 2, 62: 1, 63: 0, 64: 1, 65: 0, 66: 3, 67: 3, 68: 1, 69: 2, 70: 2,
+}
+const expectedNumericalAnswers = {
+  21: ['239'], 22: ['38', '-38'], 23: ['141'], 24: ['128'], 25: ['32'],
+  46: ['15'], 47: ['8'], 48: ['4'], 49: ['4'], 50: ['2'],
+  71: ['304'], 72: ['2500'], 73: ['4'], 74: ['3'], 75: ['8'],
+}
 assert.equal(questions.length, 75, 'The paper must contain exactly 75 questions.')
 assert.equal(new Set(questions.map((question) => question.id)).size, 75, 'Question IDs must be unique.')
 assert.ok(questions.every((question) => question.questionText.trim()), 'Every question must have typed question text.')
+
+for (const question of questions) {
+  if (expectedMcqAnswers[question.id] !== undefined) {
+    assert.deepEqual(question.acceptedOptionIndexes, [expectedMcqAnswers[question.id]], `NTA MCQ key mismatch for question ${question.id}.`)
+  }
+  if (expectedNumericalAnswers[question.id] !== undefined) {
+    const actual = [question.correctValue, ...question.correctValues].filter((value) => value !== undefined).map((value) => String(value).replace(/−/g, '-')).sort()
+    assert.deepEqual(actual, expectedNumericalAnswers[question.id].slice().sort(), `NTA numerical key mismatch for question ${question.id}.`)
+  }
+}
 
 for (const [index, section] of jeeMainPaper.sections.entries()) {
   assert.equal(section.questions.length, 25, 'Each subject must contain 25 questions.')
