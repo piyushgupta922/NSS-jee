@@ -13,3 +13,14 @@
 .student-review-answers b{color:#20252b}
 .student-review-solution{white-space:pre-wrap;background:#f8faf8;border-left:3px solid #668b74;padding:12px 14px;margin:14px 0 0;font-size:13px;line-height:1.6}
 @media(max-width:600px){.student-review-question{padding:14px}.student-review-answers{display:grid;gap:7px}}
+
+.student-subject-results{margin:26px 0;text-align:left}
+.student-subject-results h2{font-size:1.05rem;margin:0 0 14px}
+.student-subject-results>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.student-subject-results article{padding:14px;border:1px solid #e5e9e6;border-radius:12px;background:#fbfcfb}
+.student-subject-results header{display:flex;justify-content:space-between;gap:10px;font-size:.88rem}
+.student-subject-results header strong{color:#185b45}
+.student-subject-bar{height:7px;background:#e9eeeb;border-radius:20px;overflow:hidden;margin:12px 0 8px}
+.student-subject-bar i{display:block;height:100%;background:#2f8a68;border-radius:20px}
+.student-subject-results small{color:#737b75;font-size:.76rem}
+@media(max-width:600px){.student-subject-results>div{grid-template-columns:1fr}}
