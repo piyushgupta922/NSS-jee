@@ -50,7 +50,7 @@ This repository is a development prototype, not a live examination service.
 - Test drafts and resource links are stored in Supabase and shared across users with administrator/student access controls.
 - Published tests can be launched by signed-in students. Full end-to-end verification against the live Supabase project is still required.
 - The catalogue still contains informational links for official archives and in-preparation mock cards; only tests actually published by an administrator appear in the live catalogue.
-- The bundled paper is incomplete: only transcribed questions can be attempted. Missing question content must not be replaced with invented content.
+- The bundled 3 April 2025 Shift 2 paper is still being transcribed from the supplied candidate response-sheet PDF. The official NTA final answer-key PDF has been located, but question-by-question mappings are not yet fully reviewed. Missing question content must not be replaced with invented content.
 - Dynamic published-test answers are saved to Supabase and evaluated server-side. The bundled local paper preview remains a separate demo and is not persisted.
 - Scores for published tests are calculated server-side from the answer keys stored in the private schema. Only verified answer keys should be used.
 - Secure delivery and scoring RPCs are implemented for published tests. A production security review, monitoring, rate limiting, and full end-to-end testing remain necessary. Never expose private answer keys to student clients.
