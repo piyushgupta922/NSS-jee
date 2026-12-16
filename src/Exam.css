@@ -269,3 +269,11 @@
 .question-prompt { white-space: pre-wrap; }
 .choice-number { width:20px;flex:none;color:#333;font-size:15px;font-weight:600; }
 .paper-missing-note { max-width:760px;margin:12px 0;padding:12px 14px;border:1px solid #e4d7b7;background:#fffaf0;color:#705c32;font-size:12px;line-height:1.6; }
+
+.exam-header-tools button[aria-pressed="true"]{background:#e6f2eb;border-color:#185b45;color:#124832}
+.exam-page.exam-large-text .question-prompt{font-size:1.16em;line-height:1.8}
+.exam-page.exam-large-text .answer-choice{font-size:1.08em;min-height:58px}
+.exam-page.exam-high-contrast{background:#fff;color:#101010}
+.exam-page.exam-high-contrast .exam-question-card,.exam-page.exam-high-contrast .exam-sidebar{border:2px solid #111}
+.exam-page.exam-high-contrast .question-prompt,.exam-page.exam-high-contrast .answer-choice{color:#111}
+.exam-page.exam-high-contrast .answer-choice.answer-selected{background:#111;color:#fff;border-color:#111}
