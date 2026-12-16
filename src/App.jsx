@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import './App.css'
 import Exam from './Exam'
+import StudentExam from './StudentExam'
 import Admin from './Admin'
 import Auth from './Auth'
 import { isSupabaseConfigured, supabase } from './lib/supabase'
@@ -24,6 +25,11 @@ function Arrow({ diagonal = false }) {
 function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [examOpen, setExamOpen] = useState(false)
+  const [activeAttempt, setActiveAttempt] = useState(null)
+  const [publishedTests, setPublishedTests] = useState([])
+  const [testsLoading, setTestsLoading] = useState(false)
+  const [testsError, setTestsError] = useState('')
+  const [launchingTestId, setLaunchingTestId] = useState(null)
   const [adminOpen, setAdminOpen] = useState(false)
   const [authMode, setAuthMode] = useState(null)
   const [session, setSession] = useState(null)
@@ -35,8 +41,44 @@ function App() {
     return () => listener.subscription.unsubscribe()
   }, [])
 
+  useEffect(() => {
+    let active = true
+    const loadPublishedTests = async () => {
+      if (!session || !supabase) {
+        setPublishedTests([])
+        return
+      }
+      setTestsLoading(true)
+      setTestsError('')
+      const { data, error } = await supabase.rpc('student_list_published_tests')
+      if (!active) return
+      if (error) setTestsError(error.message.includes('function') ? 'The test-delivery database migration is not available yet. Ask the project administrator to apply migration 0003.' : error.message)
+      else setPublishedTests(data || [])
+      setTestsLoading(false)
+    }
+    loadPublishedTests()
+    return () => { active = false }
+  }, [session])
+
+  const launchPublishedTest = async (test) => {
+    if (!session) {
+      setAuthMode('login')
+      return
+    }
+    setLaunchingTestId(test.id)
+    setTestsError('')
+    const { data: attemptId, error } = await supabase.rpc('student_start_test', { p_test_id: test.id })
+    setLaunchingTestId(null)
+    if (error) {
+      setTestsError(error.message || 'Could not start this test. Please try again.')
+      return
+    }
+    setActiveAttempt({ id: attemptId, test })
+  }
+
   const closeMenu = () => setMenuOpen(false)
 
+  if (activeAttempt) return <StudentExam attempt={activeAttempt} onExit={() => setActiveAttempt(null)} />
   if (examOpen) return <Exam onExit={() => setExamOpen(false)} />
   if (adminOpen) return <Admin onExit={() => setAdminOpen(false)} />
 
@@ -94,6 +136,19 @@ function App() {
 
         <section className="tests-section section-wrap" id="tests">
           <div className="section-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> YOUR PREPARATION, YOUR PACE</div><h2>Make every practice<br /><em>session count.</em></h2></div><p>Get comfortable with the exam format, challenge your concepts, and find out where to focus next.</p></div>
+          {session && <div className="published-tests-block">
+            <div className="published-tests-heading"><div><h3>Published tests</h3><p>Tests released by the NSS JEE Cell are available here.</p></div><span>{publishedTests.length} available</span></div>
+            {testsLoading && <p className="published-tests-message">Loading published tests…</p>}
+            {testsError && <p className="published-tests-error" role="alert">{testsError}</p>}
+            {!testsLoading && !testsError && publishedTests.length === 0 && <p className="published-tests-message">No tests are published yet. Check back after the administrator releases a test.</p>}
+            <div className="published-tests-grid">{publishedTests.map((test) => <article className="published-test-card" key={test.id}>
+              <span className="test-tag">{test.exam_type}</span><span className="published-test-status">PUBLISHED</span>
+              <h3>{test.name}</h3><p>{test.question_count} questions · {test.total_marks} marks</p>
+              <div className="test-card-meta"><span>◷ &nbsp;{test.duration_minutes} minutes</span></div>
+              <button type="button" className="test-link test-launch-link" disabled={launchingTestId === test.id} onClick={() => launchPublishedTest(test)}>{launchingTestId === test.id ? 'Starting…' : 'Start test'} <Arrow /></button>
+            </article>)}</div>
+          </div>}
+          {!session && <p className="published-tests-message sign-in-tests-message">Sign in to see tests published by the NSS JEE Cell. <button type="button" onClick={() => setAuthMode('login')}>Log in</button> or <button type="button" onClick={() => setAuthMode('signup')}>create an account</button>.</p>}
           <div className="test-library-grid">{tests.map((test, index) => <article className="test-card" key={test.id}>
             <div className="test-card-top"><span className="test-tag">{test.category}</span><span className={test.kind === 'mock' ? 'status' : 'status status-live'}><i />{test.kind === 'mock' ? 'NSS mock' : 'Previous year'}</span></div>
             <div className="test-number">{String(index + 1).padStart(2, '0')}</div><h3>{test.title}</h3><p>{test.detail}</p>
