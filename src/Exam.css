@@ -212,3 +212,79 @@
   .exam-sidebar { height:auto;min-height:0;overflow:visible; }
   .question-palette { min-height:112px;max-height:112px; }
 }
+
+
+/* Keep the original full-paper PDF available without replacing the
+   question-specific page shown in the exam workspace. */
+.exam-paper-badge-row { gap:12px; }
+.open-full-paper {
+  flex:none;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:30px;
+  padding:0 11px;
+  border:1px solid #8aaabd;
+  border-radius:3px;
+  background:#fff;
+  color:#185a84;
+  font-size:10px;
+  font-weight:700;
+  text-decoration:none;
+  white-space:nowrap;
+}
+.open-full-paper:hover { background:#edf6fa; border-color:#397da5; }
+@media (max-width:620px) {
+  .exam-paper-badge-row { flex-wrap:wrap; }
+  .open-full-paper { min-height:28px; padding:0 8px; font-size:9px; }
+}
+
+
+/* A single question image is shown at a time; no full PDF page is embedded. */
+.question-image-wrap {
+  width: 100%;
+  max-width: 900px;
+  max-height: min(58vh, 720px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: #fff;
+  scrollbar-width: thin;
+}
+.question-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+.paper-source-meta {
+  margin: 0 0 14px;
+  color: #78868d;
+  font-size: 10px;
+}
+@media (max-width: 620px) {
+  .question-image-wrap { max-height: 48vh; }
+}
+
+/* Typed question content and numbered answer choices */
+.question-prompt { white-space: pre-wrap; }
+.choice-number { width:20px;flex:none;color:#333;font-size:15px;font-weight:600; }
+.paper-missing-note { max-width:760px;margin:12px 0;padding:12px 14px;border:1px solid #e4d7b7;background:#fffaf0;color:#705c32;font-size:12px;line-height:1.6; }
+
+.exam-header-tools button[aria-pressed="true"]{background:#e6f2eb;border-color:#185b45;color:#124832}
+.exam-page.exam-large-text .question-prompt{font-size:1.16em;line-height:1.8}
+.exam-page.exam-large-text .answer-choice{font-size:1.08em;min-height:58px}
+.exam-page.exam-high-contrast{background:#fff;color:#101010}
+.exam-page.exam-high-contrast .exam-question-card,.exam-page.exam-high-contrast .exam-sidebar{border:2px solid #111}
+.exam-page.exam-high-contrast .question-prompt,.exam-page.exam-high-contrast .answer-choice{color:#111}
+.exam-page.exam-high-contrast .answer-choice.answer-selected{background:#111;color:#fff;border-color:#111}
+
+.result-dialog{max-height:90vh;overflow:auto}
+.paper-answer-review{margin:18px 0;text-align:left;border:1px solid #e2e8e3;border-radius:12px}
+.paper-answer-review summary{padding:14px 16px;font-weight:700;cursor:pointer;color:#185b45}
+.paper-answer-review>div{max-height:42vh;overflow:auto;padding:0 16px 12px}
+.paper-answer-review article{padding:14px 0;border-top:1px solid #e9eee9}
+.paper-answer-review article header{display:flex;justify-content:space-between;gap:12px;font-size:.82rem}
+.paper-answer-review article header span{font-weight:700}
+.paper-answer-review .correct{color:#24734f}.paper-answer-review .incorrect{color:#b44d44}.paper-answer-review .unattempted{color:#777}
+.paper-answer-review article p{font-size:.86rem;line-height:1.55;white-space:pre-wrap}
+.paper-answer-review article>div{display:grid;gap:6px;font-size:.82rem}

@@ -71,3 +71,67 @@ h1 em,h2 em { color:#73907b; font-family:'Playfair Display',Georgia,serif; font-
 
 .nav .nav-admin{padding:11px 14px;border:1px solid #cbd7c8;border-radius:3px;background:transparent;color:#315d42;font-size:12px;font-weight:600;cursor:pointer}.nav .nav-admin:hover{background:#f1f5ed}
 @media(max-width:650px){.nav .nav-admin{text-align:left;margin-top:5px;padding:13px 4px;border:0;background:transparent}}
+
+/* Expandable test library catalogue */
+.test-library-grid { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px; }
+.test-library-grid .test-card { min-width:0; }
+@media (max-width: 980px) { .test-library-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width: 620px) { .test-library-grid { grid-template-columns:1fr; } }
+
+
+/* Published tests loaded from the shared Supabase catalogue. */
+.published-tests-block { margin: 0 0 34px; padding: 26px; border: 1px solid var(--line, #e7e5e4); border-radius: 18px; background: #fff; }
+.published-tests-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:18px; }
+.published-tests-heading h3 { margin:0 0 5px; font-size:1.25rem; }
+.published-tests-heading p,.published-test-card p { margin:0; color:#74716d; }
+.published-tests-heading>span,.published-test-status { font-size:.7rem; letter-spacing:.08em; font-weight:700; color:#28634e; }
+.published-tests-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:14px; }
+.published-test-card { position:relative; padding:20px; border:1px solid #e9e6e1; border-radius:14px; background:#fcfbf9; }
+.published-test-card h3 { margin:14px 0 7px; font-size:1.08rem; }
+.published-test-status { float:right; }
+.published-test-card .test-card-meta { margin-top:16px; }
+.published-test-card .test-link { margin-top:16px; }
+.published-tests-message,.published-tests-error { margin:10px 0 0; padding:13px 15px; border-radius:10px; background:#f6f4f0; color:#57534e; }
+.published-tests-error { background:#fff1f0; color:#9b2c23; }
+.sign-in-tests-message button { border:0; padding:0; background:none; color:#185b45; font-weight:700; text-decoration:underline; cursor:pointer; }
+.test-launch-link:disabled { opacity:.6; cursor:wait; }
+@media(max-width:640px) { .published-tests-block { padding:18px; } .published-tests-heading { align-items:flex-start; flex-direction:column; } }
+
+.student-resources-block{margin:0 0 34px;padding:26px;border:1px solid var(--line,#e7e5e4);border-radius:18px;background:#fff}
+.student-resource-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.student-resource-grid article{display:grid;gap:7px;padding:16px;border:1px solid #e9e6e1;border-radius:12px;background:#fcfbf9}
+.student-resource-grid article>span{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:#77716a}
+.student-resource-grid article>b{font-size:.95rem}
+.student-resource-grid article>a{color:#185b45;font-size:.88rem;text-decoration:none;font-weight:600}
+.student-resource-grid article>a:hover{text-decoration:underline}
+@media(max-width:640px){.student-resources-block{padding:18px}}
+
+.mentorship-form{width:min(390px,100%);flex:none;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mentorship-form label{display:grid;gap:5px;color:#647268;font-size:10px;font-weight:600}
+.mentorship-form input,.mentorship-form select,.mentorship-form textarea{width:100%;min-width:0;border:1px solid #dce3d9;border-radius:4px;background:#fff;padding:10px;color:#25352b;font:12px inherit}
+.mentorship-form input:focus,.mentorship-form select:focus,.mentorship-form textarea:focus{outline:2px solid #9db9a1;outline-offset:1px}
+.mentorship-message-field,.mentorship-form-footer{grid-column:1/-1}
+.mentorship-form textarea{resize:vertical}
+.mentorship-form-footer{display:grid;gap:8px}
+.mentorship-form-footer .button{justify-self:start;cursor:pointer;background:#fff}
+.mentorship-form-footer .button:disabled{opacity:.6;cursor:wait}
+.mentorship-form-footer p{margin:0;color:#55755b;font-size:11px;line-height:1.5}
+@media(max-width:900px){.mentorship-section{flex-wrap:wrap;align-items:flex-start}.mentorship-form{width:100%;max-width:560px;margin-left:80px}}
+@media(max-width:600px){.mentorship-form{margin-left:0;grid-template-columns:1fr}.mentorship-message-field,.mentorship-form-footer{grid-column:1}}
+
+.history-review-overlay{position:fixed;inset:0;z-index:1000;background:rgba(18,24,22,.68);display:grid;place-items:center;padding:20px}.history-review-overlay>section{width:min(860px,100%);max-height:88vh;overflow:auto;background:#fff;border-radius:18px;padding:24px}.history-review-overlay header{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;position:sticky;top:-24px;background:#fff;padding:4px 0 16px}.history-review-overlay header h3{margin:0}.history-review-overlay header p{margin:6px 0;color:#777}.history-review-overlay header button{font-size:24px;border:0;background:transparent;cursor:pointer}.history-review-overlay article{padding:16px 0;border-top:1px solid #e9e6e1}.history-review-overlay article p{white-space:pre-wrap;line-height:1.6}.student-history-score button{justify-self:end;border:0;background:transparent;color:#185b45;text-decoration:underline;cursor:pointer;font-weight:650;padding:4px 0}@media(max-width:640px){.history-review-overlay{padding:8px}.history-review-overlay>section{padding:16px;max-height:94vh}.student-history-score button{justify-self:start}}
+
+.start-test-overlay{position:fixed;inset:0;z-index:950;background:rgba(18,24,22,.68);display:grid;place-items:center;padding:20px}
+.start-test-dialog{position:relative;width:min(600px,100%);background:#fff;border-radius:20px;padding:34px;box-shadow:0 24px 80px rgba(0,0,0,.24)}
+.start-test-close{position:absolute;right:18px;top:14px;border:0;background:transparent;font-size:28px;cursor:pointer;color:#68645f}
+.start-test-kicker{font-size:.72rem;letter-spacing:.14em;font-weight:800;color:#27745a}
+.start-test-dialog h2{font-size:1.7rem;margin:12px 32px 8px 0;color:#202923}
+.start-test-description{color:#706f69;font-size:.92rem;margin:0 0 20px}
+.start-test-dialog ul{padding-left:21px;display:grid;gap:12px;line-height:1.55;color:#3f4540}
+.start-test-ack{display:flex;align-items:flex-start;gap:10px;margin-top:22px;padding:14px;background:#f5f7f5;border-radius:10px;font-size:.9rem;line-height:1.4}
+.start-test-ack input{margin-top:3px;accent-color:#185b45}
+.start-test-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
+.start-test-actions button{border:1px solid #d8ded9;border-radius:9px;padding:11px 18px;background:white;font-weight:650;cursor:pointer}
+.start-test-actions button:last-child{background:#185b45;color:white;border-color:#185b45}
+.start-test-actions button:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:560px){.start-test-dialog{padding:26px 20px}.start-test-dialog h2{font-size:1.4rem}.start-test-actions{flex-direction:column-reverse}.start-test-actions button{width:100%}}
