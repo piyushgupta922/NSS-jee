@@ -24,3 +24,10 @@
 .student-subject-bar i{display:block;height:100%;background:#2f8a68;border-radius:20px}
 .student-subject-results small{color:#737b75;font-size:.76rem}
 @media(max-width:600px){.student-subject-results>div{grid-template-columns:1fr}}
+
+.student-exam-section-tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 14px;margin-bottom:4px}
+.student-exam-section-tabs button{flex:1;min-width:145px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 13px;border:1px solid #dfe5e1;border-radius:10px;background:#fff;color:#46514a;text-align:left;cursor:pointer}
+.student-exam-section-tabs button.active{border-color:#287453;background:#eef6f1;color:#185b45}
+.student-exam-section-tabs button span{font-size:.84rem;font-weight:700}
+.student-exam-section-tabs button small{font-size:.72rem;color:#78817b;white-space:nowrap}
+.student-palette-group h3{font-size:.78rem;line-height:1.4}
