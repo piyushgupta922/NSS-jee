@@ -1,0 +1,131 @@
+import { useEffect, useMemo, useState } from 'react'
+import './StudentExam.css'
+import { supabase } from './lib/supabase'
+
+function StudentExam({ attempt, onExit }) {
+  const { id: attemptId, test } = attempt
+  const [questions, setQuestions] = useState([])
+  const [answers, setAnswers] = useState({})
+  const [reviews, setReviews] = useState({})
+  const [index, setIndex] = useState(0)
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+  const [secondsLeft, setSecondsLeft] = useState(Number(test.duration_minutes) * 60)
+  const [confirmSubmit, setConfirmSubmit] = useState(false)
+  const [result, setResult] = useState(null)
+  const [submitting, setSubmitting] = useState(false)
+
+  useEffect(() => {
+    let active = true
+    const load = async () => {
+      const { data, error: loadError } = await supabase.rpc('student_get_attempt_questions', { p_attempt_id: attemptId })
+      if (!active) return
+      if (loadError) setError(loadError.message)
+      else if (!data?.length) setError('This test has no available questions.')
+      else setQuestions(data)
+      setLoading(false)
+    }
+    load()
+    return () => { active = false }
+  }, [attemptId])
+
+  useEffect(() => {
+    if (result) return undefined
+    const timer = window.setInterval(() => setSecondsLeft((remaining) => Math.max(0, remaining - 1)), 1000)
+    return () => window.clearInterval(timer)
+  }, [result])
+
+  useEffect(() => {
+    if (secondsLeft === 0 && questions.length && !result && !submitting) submitAttempt()
+  }, [secondsLeft, questions.length, result, submitting])
+
+  const current = questions[index]
+  const currentAnswer = current ? answers[current.question_id] ?? '' : ''
+  const answeredCount = questions.filter((q) => String(answers[q.question_id] ?? '').trim() !== '').length
+  const timeLabel = `${String(Math.floor(secondsLeft / 3600)).padStart(2, '0')}:${String(Math.floor((secondsLeft % 3600) / 60)).padStart(2, '0')}:${String(secondsLeft % 60).padStart(2, '0')}`
+  const subjectGroups = useMemo(() => [...new Set(questions.map((q) => q.subject || 'General'))], [questions])
+
+  const persist = async (question, answer, marked = Boolean(reviews[question.question_id])) => {
+    setSaving(true)
+    const { error: saveError } = await supabase.rpc('student_save_attempt_answer', {
+      p_attempt_id: attemptId,
+      p_question_id: question.question_id,
+      p_answer: String(answer ?? ''),
+      p_marked_for_review: marked,
+    })
+    setSaving(false)
+    if (saveError) setError(saveError.message)
+    else setError('')
+  }
+
+  const chooseAnswer = (answer) => {
+    setAnswers((old) => ({ ...old, [current.question_id]: answer }))
+    persist(current, answer)
+  }
+
+  const toggleReview = () => {
+    const next = !reviews[current.question_id]
+    setReviews((old) => ({ ...old, [current.question_id]: next }))
+    persist(current, currentAnswer, next)
+    if (index < questions.length - 1) setIndex(index + 1)
+  }
+
+  async function submitAttempt() {
+    if (submitting || result) return
+    setSubmitting(true)
+    setConfirmSubmit(false)
+    const { data, error: submitError } = await supabase.rpc('student_submit_attempt', { p_attempt_id: attemptId })
+    setSubmitting(false)
+    if (submitError) setError(submitError.message)
+    else setResult(Array.isArray(data) ? data[0] : data)
+  }
+
+  const questionStatus = (q, i) => {
+    const answered = String(answers[q.question_id] ?? '').trim() !== ''
+    if (reviews[q.question_id] && answered) return 'review-answered'
+    if (reviews[q.question_id]) return 'review'
+    if (answered) return 'answered'
+    return i === index ? 'current' : 'unanswered'
+  }
+
+  if (loading) return <main className="student-exam-loading">Loading your test…</main>
+  if (error && !questions.length) return <main className="student-exam-loading"><h2>Unable to load test</h2><p>{error}</p><button onClick={onExit}>Back to tests</button></main>
+
+  if (result) return <main className="student-result-page"><section className="student-result-card">
+    <span className="student-result-kicker">TEST SUBMITTED</span><h1>{test.name}</h1>
+    <div className="student-result-score">{Number(result.score ?? 0)} <small>/ {test.total_marks} marks</small></div>
+    <div className="student-result-stats"><span><b>{result.correct_count ?? 0}</b>Correct</span><span><b>{result.incorrect_count ?? 0}</b>Incorrect</span><span><b>{result.unattempted_count ?? 0}</b>Unattempted</span></div>
+    <p>Your responses have been submitted and evaluated using the answer keys configured for this test.</p>
+    <button onClick={onExit}>Back to test catalogue</button>
+  </section></main>
+
+  return <main className="student-exam-page">
+    <header className="student-exam-header"><div><b>NSS JEE CELL</b><span>{test.exam_type} · {test.name}</span></div><div className="student-exam-clock">Time left <strong>{timeLabel}</strong></div></header>
+    <div className="student-exam-layout">
+      <section className="student-exam-main">
+        <div className="student-exam-meta"><span>{current.subject || 'General'} {current.chapter ? `· ${current.chapter}` : ''}</span><span>Question {index + 1} of {questions.length}</span></div>
+        <div className="student-question-panel">
+          <div className="student-question-title"><b>Question {index + 1}</b><span>{current.question_type === 'MCQ' ? 'Multiple choice' : 'Numerical answer'}</span></div>
+          <div className="student-question-statement">{current.statement}</div>
+          {current.question_type === 'MCQ' ? <div className="student-options">{(Array.isArray(current.options) ? current.options : []).map((option, optionIndex) => {
+            const value = String.fromCharCode(65 + optionIndex)
+            return <button type="button" key={value} className={String(currentAnswer).toUpperCase() === value ? 'selected' : ''} onClick={() => chooseAnswer(value)}><b>{value}.</b><span>{typeof option === 'string' ? option : option?.text ?? String(option)}</span><i /></button>
+          })}</div> : <label className="student-numeric-input">Your answer<input value={currentAnswer} onChange={(event) => chooseAnswer(event.target.value)} inputMode="decimal" placeholder="Enter numerical value" /></label>}
+        </div>
+        <div className="student-exam-actions"><button className="student-review-action" onClick={toggleReview}>{reviews[current.question_id] ? 'Remove review & next' : 'Mark for review & next'}</button><button onClick={() => chooseAnswer('')}>Clear response</button><span>{saving ? 'Saving…' : error ? 'Save failed' : 'All changes saved'}</span><button className="student-next-action" onClick={() => setIndex((i) => Math.min(questions.length - 1, i + 1))}>Save & Next</button></div>
+      </section>
+      <aside className="student-exam-sidebar">
+        <div className="student-progress-heading"><b>Question palette</b><span>{answeredCount}/{questions.length} answered</span></div>
+        <div className="student-status-legend"><span><i className="answered" /> Answered</span><span><i className="unanswered" /> Unanswered</span><span><i className="review" /> Review</span></div>
+        {subjectGroups.map((subject) => <section className="student-palette-group" key={subject}><h3>{subject}</h3><div>{questions.map((q, i) => q.subject === subject && <button type="button" key={q.question_id} className={`student-palette-button ${questionStatus(q, i)} ${i === index ? 'active' : ''}`} onClick={() => setIndex(i)}>{i + 1}</button>)}</div></section>)}
+        <div className="student-progress-track"><i style={{ width: `${questions.length ? answeredCount / questions.length * 100 : 0}%` }} /></div>
+        <button className="student-submit-button" onClick={() => setConfirmSubmit(true)}>Submit test</button>
+      </aside>
+    </div>
+    {error && <p className="student-exam-error" role="alert">{error}</p>}
+    {confirmSubmit && <div className="student-submit-overlay"><section role="dialog" aria-modal="true"><h2>Submit this test?</h2><p>You have answered {answeredCount} of {questions.length} questions. Submission cannot be undone.</p><div><button onClick={() => setConfirmSubmit(false)}>Continue test</button><button onClick={submitAttempt} disabled={submitting}>{submitting ? 'Submitting…' : 'Confirm submission'}</button></div></section></div>}
+  </main>
+}
+
+export default StudentExam
