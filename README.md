@@ -65,7 +65,7 @@ SQL migrations are in `supabase/migrations`. The initial schema migration is int
 
 ## Quality checks
 
-GitHub Actions runs the production build and Oxlint on pushes to `main` and `fix/**` branches and on pull requests targeting `main`. The workflow uses `npm ci` to install the exact dependency versions recorded in `package-lock.json`.
+GitHub Actions runs the production build, Oxlint, and `npm run test:paper` on pushes to `main` and `fix/**` branches and on pull requests targeting `main`. The paper validation checks all 75 question entries, answer-key mappings, and scoring cases. The workflow uses `npm ci` to install the exact dependency versions recorded in `package-lock.json`.
 
 ## Technology
 
