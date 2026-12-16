@@ -85,6 +85,8 @@ function App() {
           started_at: activeRow.started_at,
           test: { id: activeRow.test_id, name: activeRow.test_name, exam_type: activeRow.exam_type, duration_minutes: activeRow.duration_minutes, total_marks: activeRow.total_marks }
         })
+      } else if (active && activeError) {
+        setTestsError((current) => current || 'Could not check for an unfinished attempt. Apply migration 0005_resume_student_attempts.sql so an in-progress test can be resumed safely.')
       }
       setTestsLoading(false)
     }
@@ -126,13 +128,33 @@ function App() {
       return
     }
     const { data: activeData, error: activeError } = await supabase.rpc('student_get_active_attempt')
+    let activeRow = activeData?.find((row) => row.attempt_id === attemptId) || activeData?.[0]
+    if (!activeRow) {
+      const { data: attemptRow, error: attemptLoadError } = await supabase
+        .from('attempts').select('id,test_id,started_at')
+        .eq('id', attemptId).eq('student_id', session.user.id).maybeSingle()
+      if (!attemptLoadError && attemptRow?.started_at) {
+        activeRow = {
+          attempt_id: attemptRow.id,
+          test_id: attemptRow.test_id,
+          started_at: attemptRow.started_at,
+          test_name: test.name,
+          exam_type: test.exam_type,
+          duration_minutes: test.duration_minutes,
+          total_marks: test.total_marks,
+        }
+      }
+    }
     setLaunchingTestId(null)
-    const activeRow = activeData?.find((row) => row.attempt_id === attemptId) || activeData?.[0]
-    setActiveAttempt(activeRow ? {
+    if (!activeRow?.started_at) {
+      setTestsError(activeError?.message || 'The attempt was created, but its server start time could not be loaded. Refresh the page to resume it; do not start another attempt.')
+      return
+    }
+    setActiveAttempt({
       id: activeRow.attempt_id,
       started_at: activeRow.started_at,
       test: { id: activeRow.test_id, name: activeRow.test_name, exam_type: activeRow.exam_type, duration_minutes: activeRow.duration_minutes, total_marks: activeRow.total_marks }
-    } : { id: attemptId, started_at: new Date().toISOString(), test })
+    })
   }
 
   const openAttemptReview = async (attemptId) => {
