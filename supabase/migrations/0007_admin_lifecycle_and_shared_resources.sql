@@ -74,13 +74,23 @@ for each row execute function public.guard_test_changes_after_attempts();
 create or replace function public.guard_test_questions_after_attempts()
 returns trigger language plpgsql set search_path = public
 as $$
-declare target_test uuid;
 begin
-  if (tg_op <> 'INSERT' and exists (select 1 from public.attempts where test_id = old.test_id))
-    or (tg_op <> 'DELETE' and exists (select 1 from public.attempts where test_id = new.test_id)) then
-    raise exception 'Questions cannot be changed after students have attempted this test. Close it instead.';
+  if tg_op = 'INSERT' then
+    if exists (select 1 from public.attempts where test_id = new.test_id) then
+      raise exception 'Questions cannot be changed after students have attempted this test. Close it instead.';
+    end if;
+    return new;
+  elsif tg_op = 'DELETE' then
+    if exists (select 1 from public.attempts where test_id = old.test_id) then
+      raise exception 'Questions cannot be changed after students have attempted this test. Close it instead.';
+    end if;
+    return old;
+  else
+    if exists (select 1 from public.attempts where test_id in (old.test_id,new.test_id)) then
+      raise exception 'Questions cannot be changed after students have attempted this test. Close it instead.';
+    end if;
+    return new;
   end if;
-  if tg_op = 'DELETE' then return old; else return new; end if;
 end;
 $$;
 drop trigger if exists protect_test_questions_after_attempts on public.test_questions;
@@ -167,11 +177,11 @@ as $$
 declare new_question uuid; old_question uuid;
 begin
   if tg_table_schema = 'private' then
-    new_question := (to_jsonb(new)->>'question_id')::uuid;
-    old_question := (to_jsonb(old)->>'question_id')::uuid;
+    if tg_op <> 'DELETE' then new_question := (to_jsonb(new)->>'question_id')::uuid; end if;
+    if tg_op <> 'INSERT' then old_question := (to_jsonb(old)->>'question_id')::uuid; end if;
   else
-    new_question := (to_jsonb(new)->>'id')::uuid;
-    old_question := (to_jsonb(old)->>'id')::uuid;
+    if tg_op <> 'DELETE' then new_question := (to_jsonb(new)->>'id')::uuid; end if;
+    if tg_op <> 'INSERT' then old_question := (to_jsonb(old)->>'id')::uuid; end if;
   end if;
   if exists (
     select 1 from public.test_questions tq
