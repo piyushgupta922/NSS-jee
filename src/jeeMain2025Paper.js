@@ -95,7 +95,7 @@ const typedQuestions = {
     correctValue: '239',
   },
   22: {
-    text: 'Let I be the identity matrix of order 3 × 3 and A = [[2, 2, 3], [4, 5, 6], [7, −1, 2]], with |A| = −1. Let B be the inverse of adj(A · adj(A²)). Find |2B + I|.',
+    text: 'Let I be the identity matrix of order 3 × 3 and A = [[λ, 2, 3], [4, 5, 6], [7, −1, 2]], with |A| = −1. Let B be the inverse of adj(A · adj(A²)). Find |λB + I|.',
     correctValues: ['38', '−38'],
   },
   23: {
@@ -103,7 +103,7 @@ const typedQuestions = {
     correctValue: '141',
   },
   24: {
-    text: 'Let a = i + 2j + k, b = 3i − 3j + 3k, c = 2i − j + 2k and d be a vector such that b × d = c × d and a · d = 4. Find |a × d|.',
+    text: 'Let a = i + 2j + k, b = 3i − 3j + 3k, c = 2i − j + 2k and d be a vector such that b × d = c × d and a · d = 4. Find |a × d|².',
     correctValue: '128',
   },
   25: {
