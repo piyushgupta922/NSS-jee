@@ -76,8 +76,8 @@ returns trigger language plpgsql set search_path = public
 as $$
 declare target_test uuid;
 begin
-  target_test := case when tg_op = 'DELETE' then old.test_id else new.test_id end;
-  if exists (select 1 from public.attempts where test_id = target_test) then
+  if (tg_op <> 'INSERT' and exists (select 1 from public.attempts where test_id = old.test_id))
+    or (tg_op <> 'DELETE' and exists (select 1 from public.attempts where test_id = new.test_id)) then
     raise exception 'Questions cannot be changed after students have attempted this test. Close it instead.';
   end if;
   if tg_op = 'DELETE' then return old; else return new; end if;
@@ -164,23 +164,19 @@ grant execute on function public.student_list_published_resources() to authentic
 create or replace function public.guard_question_changes_after_attempts()
 returns trigger language plpgsql set search_path = public
 as $$
-declare target_question uuid;
+declare new_question uuid; old_question uuid;
 begin
   if tg_table_schema = 'private' then
-    target_question := coalesce(
-      (to_jsonb(new)->>'question_id')::uuid,
-      (to_jsonb(old)->>'question_id')::uuid
-    );
+    new_question := (to_jsonb(new)->>'question_id')::uuid;
+    old_question := (to_jsonb(old)->>'question_id')::uuid;
   else
-    target_question := coalesce(
-      (to_jsonb(new)->>'id')::uuid,
-      (to_jsonb(old)->>'id')::uuid
-    );
+    new_question := (to_jsonb(new)->>'id')::uuid;
+    old_question := (to_jsonb(old)->>'id')::uuid;
   end if;
   if exists (
     select 1 from public.test_questions tq
     join public.attempts a on a.test_id = tq.test_id
-    where tq.question_id = target_question
+    where tq.question_id = new_question or tq.question_id = old_question
   ) then
     raise exception 'This question belongs to a test with student attempts. Its content and answer key are locked to preserve historical scoring.';
   end if;
