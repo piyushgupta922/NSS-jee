@@ -72,22 +72,59 @@ function Admin({ onExit }) {
   const [notice, setNotice] = useState('')
   const [editingId, setEditingId] = useState(null)
   const [search, setSearch] = useState('')
+  const [databaseLoading, setDatabaseLoading] = useState(false)
+  const [databaseError, setDatabaseError] = useState('')
 
+  useEffect(() => {
+    if (access !== 'allowed') return
+    let active = true
+    const loadQuestionBank = async () => {
+      setDatabaseLoading(true)
+      setDatabaseError('')
+      const { data, error } = await supabase.rpc('admin_list_questions')
+      if (!active) return
+      if (error) {
+        setDatabaseError('Could not load the shared question bank: ' + error.message + '. Apply migration 0002_admin_question_functions.sql in Supabase SQL Editor.')
+      } else {
+        setQuestions((data || []).map((q) => ({ id: q.id, subject: q.subject, chapter: q.chapter, topic: q.topic || '', difficulty: q.difficulty, type: q.type, statement: q.statement, options: Array.isArray(q.options) ? q.options : [], correctAnswer: q.correct_answer || '', marks: Number(q.marks), negativeMarks: Number(q.negative_marks), solution: q.solution || '', imageUrl: q.image_url || '', createdAt: q.created_at })))
+      }
+      setDatabaseLoading(false)
+    }
+    loadQuestionBank()
+    return () => { active = false }
+  }, [access])
   const filtered = useMemo(() => questions.filter((q) => [q.statement, q.subject, q.chapter, q.topic].join(' ').toLowerCase().includes(search.toLowerCase())), [questions, search])
-  const persistQuestions = (next) => { setQuestions(next); save(QUESTION_KEY, next) }
+  const persistQuestions = async (next) => {
+    setDatabaseError('')
+    const previousIds = new Set(questions.map((q) => q.id))
+    const nextIds = new Set(next.map((q) => q.id))
+    for (const q of next) {
+      const payload = { subject: q.subject, chapter: q.chapter, topic: q.topic, difficulty: q.difficulty, type: q.type, statement: q.statement, options: q.options, correctAnswer: q.correctAnswer, marks: q.marks, negativeMarks: q.negativeMarks, solution: q.solution, imageUrl: q.imageUrl }
+      const { error } = await supabase.rpc('admin_save_question', { p_question_id: previousIds.has(q.id) ? q.id : null, p_payload: payload })
+      if (error) { setDatabaseError(error.message); return false }
+    }
+    for (const q of questions) {
+      if (!nextIds.has(q.id)) { const { error } = await supabase.rpc('admin_delete_question', { p_question_id: q.id }); if (error) { setDatabaseError(error.message); return false } }
+    }
+    const { data, error } = await supabase.rpc('admin_list_questions')
+    if (error) { setDatabaseError(error.message); return false }
+    setQuestions((data || []).map((q) => ({ id: q.id, subject: q.subject, chapter: q.chapter, topic: q.topic || '', difficulty: q.difficulty, type: q.type, statement: q.statement, options: Array.isArray(q.options) ? q.options : [], correctAnswer: q.correct_answer || '', marks: Number(q.marks), negativeMarks: Number(q.negative_marks), solution: q.solution || '', imageUrl: q.image_url || '', createdAt: q.created_at })))
+    return true
+  }
   const persistTests = (next) => { setTests(next); save(TEST_KEY, next) }
   const persistResources = (next) => { setResources(next); save(RESOURCE_KEY, next) }
   const update = (field, value) => setForm((old) => ({ ...old, [field]: value }))
-  const saveQuestion = (event) => {
+  const saveQuestion = async (event) => {
     event.preventDefault()
     if (!form.statement.trim() || !form.chapter.trim()) { setNotice('Question statement and chapter are required.'); return }
     if (form.type === 'MCQ' && (!form.options.every((v) => v.trim()) || !['A','B','C','D'].includes(form.correctAnswer))) { setNotice('Add all four options and select the correct option.'); return }
     const nextQuestion = { ...form, id: editingId || (crypto.randomUUID?.() ?? String(Date.now())), createdAt: new Date().toISOString() }
-    persistQuestions(editingId ? questions.map((q) => q.id === editingId ? nextQuestion : q) : [...questions, nextQuestion])
-    setForm(blank); setEditingId(null); setNotice(editingId ? 'Question updated.' : 'Question saved on this device.')
+    const saved = await persistQuestions(editingId ? questions.map((q) => q.id === editingId ? nextQuestion : q) : [...questions, nextQuestion])
+    if (!saved) return
+    setForm(blank); setEditingId(null); setNotice(editingId ? 'Question updated in the shared database.' : 'Question saved to the shared database.')
   }
   const editQuestion = (q) => { setForm({ ...blank, ...q }); setEditingId(q.id); setTab('questions'); window.scrollTo({ top: 0, behavior: 'smooth' }) }
-  const removeQuestion = (id) => { if (window.confirm('Delete this question?')) persistQuestions(questions.filter((q) => q.id !== id)) }
+  const removeQuestion = async (id) => { if (window.confirm('Delete this question?')) { const saved = await persistQuestions(questions.filter((q) => q.id !== id)); if (saved) setNotice('Question deleted from the shared database.') } }
   const importCSV = async (event) => {
     const file = event.target.files?.[0]; if (!file) return
     const rows = parseCSV(await file.text())
@@ -99,7 +136,7 @@ function Admin({ onExit }) {
       const get = (name, fallback = '') => r[index[name]] ?? fallback
       return { ...blank, subject: get('subject','Physics'), chapter: get('chapter'), topic: get('topic'), difficulty: get('difficulty','Medium'), type: get('type','MCQ').toUpperCase(), statement: get('statement'), options: ['A','B','C','D'].map((letter) => get('option'+letter)), correctAnswer: get('correctAnswer','A').toUpperCase(), marks: Number(get('marks',4)), negativeMarks: Number(get('negativeMarks',1)), solution: get('solution'), imageUrl: get('imageUrl'), id: crypto.randomUUID?.() ?? String(Date.now()+Math.random()) }
     }).filter((q) => q.statement.trim() && q.chapter.trim())
-    persistQuestions([...questions, ...imported]); setNotice(`Imported ${imported.length} questions. Check each question and answer before publishing a test.`); event.target.value = ''
+    const saved = await persistQuestions([...questions, ...imported]); if (saved) setNotice(`Imported ${imported.length} questions into the shared database. Verify each answer before publishing.`); event.target.value = ''
   }
   const exportQuestions = () => download('nss-jee-question-bank.csv', [headers, ...questions.map((q) => [q.subject,q.chapter,q.topic,q.difficulty,q.type,q.statement,...q.options,q.correctAnswer,q.marks,q.negativeMarks,q.solution,q.imageUrl])].map((r) => r.map(csvCell).join(',')).join('\n'))
   const createTest = (event) => {
@@ -119,7 +156,7 @@ function Admin({ onExit }) {
   if (access !== 'allowed') return <div className="admin-page"><header className="admin-header"><div><span className="admin-kicker">NSS JEE CELL · MANAGEMENT</span><h1>Admin workspace</h1><p>Restricted to approved administrators.</p></div><button className="admin-back" onClick={onExit}>← Back to website</button></header><section className="admin-panel"><h2>Access not granted</h2><p>{accessMessage}</p><p>Signing in alone does not grant administrator privileges.</p></section></div>
   return <div className="admin-page">
     <header className="admin-header"><div><span className="admin-kicker">NSS JEE CELL · MANAGEMENT</span><h1>Admin workspace</h1><p>Manage the question bank, test drafts and chapter resources.</p></div><button className="admin-back" onClick={onExit}>← Back to website</button></header>
-    <div className="admin-warning"><b>Prototype storage:</b> changes are saved in this browser only. This is not yet a secure multi-user admin system; do not enter real student data or treat drafts as published tests.</div>
+    <div className="admin-warning"><b>Database status:</b> the question bank uses Supabase shared storage. Test drafts and chapter resources are still browser-local and are not yet shared.</div>{databaseLoading && <div className="admin-notice">Loading shared question bank…</div>}{databaseError && <div className="admin-notice" role="alert">{databaseError}</div>}
     <nav className="admin-tabs">{[['questions','Question bank'],['tests','Test builder'],['resources','Chapter resources']].map(([id,label]) => <button key={id} className={tab===id?'active':''} onClick={() => { setTab(id); setNotice('') }}>{label}</button>)}</nav>
     {notice && <div className="admin-notice" role="status">{notice}</div>}
     {tab === 'questions' && <section className="admin-panel">
@@ -148,7 +185,7 @@ function Admin({ onExit }) {
       <p className="admin-footnote">Drafts are not yet connected to the live exam engine. Question selection, scheduling and publication will be enabled with the backend integration.</p>
     </section>}
     {tab === 'resources' && <section className="admin-panel"><div className="admin-panel-heading"><div><h2>Chapter-wise resources</h2><p>Attach Drive, Docs, PDF or other study links to a subject and chapter.</p></div></div><form className="admin-form" onSubmit={addResource}><label>Subject<select value={resourceForm.subject} onChange={(e)=>setResourceForm({...resourceForm,subject:e.target.value})}><option>Physics</option><option>Chemistry</option><option>Mathematics</option></select></label><label>Chapter<input required value={resourceForm.chapter} onChange={(e)=>setResourceForm({...resourceForm,chapter:e.target.value})}/></label><label>Resource title<input required value={resourceForm.title} onChange={(e)=>setResourceForm({...resourceForm,title:e.target.value})}/></label><label>Resource URL<input type="url" required value={resourceForm.url} onChange={(e)=>setResourceForm({...resourceForm,url:e.target.value})}/></label><div className="admin-form-actions wide"><button className="admin-primary">Add resource</button></div></form><h3 className="admin-subheading">Saved links ({resources.length})</h3>{resources.map((r)=><article className="admin-row" key={r.id}><div><b>{r.subject} · {r.chapter}</b><a href={r.url} target="_blank" rel="noreferrer">{r.title}</a></div><button className="danger" onClick={()=>persistResources(resources.filter((x)=>x.id!==r.id))}>Remove</button></article>)}</section>}
-    <footer className="admin-footer">NSS JEE Cell · Admin prototype · Local browser storage</footer>
+    <footer className="admin-footer">NSS JEE Cell · Question bank: Supabase shared database · Test drafts/resources: local prototype</footer>
   </div>
 }
 export default Admin
