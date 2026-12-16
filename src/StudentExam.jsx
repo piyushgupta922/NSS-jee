@@ -121,9 +121,24 @@ function StudentExam({ attempt, onExit }) {
     // Submit the answers already persisted instead of leaving the attempt stuck.
     const { data, error: submitError } = await supabase.rpc('student_submit_attempt', { p_attempt_id: attemptId })
     setSubmitting(false)
-    if (submitError) setError(submitError.message)
-    else {
-      setResult(Array.isArray(data) ? data[0] : data)
+    let completedResult = submitError ? null : (Array.isArray(data) ? data[0] : data)
+    if (submitError) {
+      // A request can reach the server even if the browser loses its response.
+      // Check persisted history before telling the student that submission failed.
+      const { data: historyData, error: historyLoadError } = await supabase.rpc('student_list_attempt_history')
+      const savedAttempt = !historyLoadError ? (historyData || []).find((row) => row.attempt_id === attemptId) : null
+      if (savedAttempt) completedResult = {
+        score: savedAttempt.score,
+        correct_count: savedAttempt.correct_count,
+        incorrect_count: savedAttempt.incorrect_count,
+        unattempted_count: savedAttempt.unattempted_count,
+        submitted_at: savedAttempt.submitted_at,
+      }
+      else setError(historyLoadError ? submitError.message + ' Could not verify the saved submission: ' + historyLoadError.message : submitError.message)
+    }
+    if (completedResult) {
+      setError('')
+      setResult(completedResult)
       setReviewLoading(true)
       const { data: reviewData, error: loadReviewError } = await supabase.rpc('student_get_attempt_review', { p_attempt_id: attemptId })
       if (loadReviewError) setReviewError(loadReviewError.message)
