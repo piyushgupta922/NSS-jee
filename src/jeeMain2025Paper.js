@@ -271,7 +271,7 @@ const typedQuestions = {
     options: ['Both Statement I and Statement II are true', 'Both Statement I and Statement II are false', 'Statement I is true but Statement II is false', 'Statement I is false but Statement II is true'], acceptedOptionIndexes: [0],
   },
   66: {
-    text: 'Choose the correct IUPAC name of the benzoic acid derivative shown, bearing nitro, hydroxy and bromo substituents at the indicated ring positions.',
+    text: 'A benzoic acid ring has CO₂H at position 1, OH at position 2, Br at position 3 and NO₂ at position 5. Choose its correct IUPAC name.',
     options: ['2-Hydroxy-3-bromo-5-nitrobenzoic acid', '5-Nitro-3-bromo-2-hydroxybenzoic acid', '3-Bromo-4-hydroxy-1-nitrobenzoic acid', '3-Bromo-2-hydroxy-5-nitrobenzoic acid'], acceptedOptionIndexes: [3],
   },
   67: {
