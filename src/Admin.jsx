@@ -67,6 +67,7 @@ function Admin({ onExit }) {
   const [form, setForm] = useState(blank)
   const [testForm, setTestForm] = useState({ name: '', examType: 'JEE Main', duration: 180, questionCount: 75, marks: 300 })
   const [selectedQuestionIds, setSelectedQuestionIds] = useState([])
+  const selectedQuestionMarks = useMemo(() => questions.filter((question) => selectedQuestionIds.includes(question.id)).reduce((sum, question) => sum + Number(question.marks || 0), 0), [questions, selectedQuestionIds])
   const [testSaving, setTestSaving] = useState(false)
   const [resourceForm, setResourceForm] = useState({ subject: 'Physics', chapter: '', title: '', url: '', isPublished: true })
   const [editingTestId, setEditingTestId] = useState(null)
@@ -195,11 +196,12 @@ function Admin({ onExit }) {
     event.preventDefault()
     if (!testForm.name.trim()) { setNotice('Enter a test name.'); return }
     if (!selectedQuestionIds.length) { setNotice('Select at least one question.'); return }
+    if (!(selectedQuestionMarks > 0) || !Number.isInteger(selectedQuestionMarks)) { setNotice('The selected questions must have a positive whole-number total for this test.'); return }
     setTestSaving(true)
     setNotice('')
     const { error } = await supabase.rpc('admin_save_test', {
       p_test_id: editingTestId,
-      p_payload: { name: testForm.name.trim(), examType: testForm.examType, duration: testForm.duration, marks: testForm.marks, status },
+      p_payload: { name: testForm.name.trim(), examType: testForm.examType, duration: testForm.duration, marks: selectedQuestionMarks, status },
       p_question_ids: selectedQuestionIds
     })
     if (error) {
@@ -311,8 +313,8 @@ function Admin({ onExit }) {
         <label className="wide">Test name<input required value={testForm.name} onChange={(e)=>setTestForm({...testForm,name:e.target.value})} placeholder="e.g. JEE Main Full Syllabus Test 01" /></label>
         <label>Exam type<select value={testForm.examType} onChange={(e)=>setTestForm({...testForm,examType:e.target.value})}><option>JEE Main</option><option>JEE Advanced</option></select></label>
         <label>Duration (minutes)<input type="number" min="1" value={testForm.duration} onChange={(e)=>setTestForm({...testForm,duration:Number(e.target.value)})}/></label>
-        <label>Total marks<input type="number" min="1" value={testForm.marks} onChange={(e)=>setTestForm({...testForm,marks:Number(e.target.value)})}/></label>
-        <div className="wide"><h3>Select questions ({selectedQuestionIds.length} selected)</h3><div className="admin-question-list">{questions.map((q)=><label key={q.id} className="admin-row"><input type="checkbox" checked={selectedQuestionIds.includes(q.id)} onChange={(e)=>setSelectedQuestionIds((old)=>e.target.checked?[...old,q.id]:old.filter((id)=>id!==q.id))}/><span><b>{q.subject} · {q.chapter}</b><small>{q.statement}</small></span></label>)}</div></div>
+        <label>Total marks (calculated)<input type="number" min="1" value={selectedQuestionMarks} readOnly aria-readonly="true"/></label>
+        <div className="wide"><h3>Select questions ({selectedQuestionIds.length} selected)</h3><div className="admin-question-list">{questions.map((q)=><label key={q.id} className="admin-row"><input type="checkbox" checked={selectedQuestionIds.includes(q.id)} onChange={(e)=>setSelectedQuestionIds((old)=>e.target.checked?[...old,q.id]:old.filter((id)=>id!==q.id))}/><span><b>{q.subject} · {q.chapter}</b><small>{q.statement}</small><small>{q.marks} marks · −{q.negativeMarks} negative</small></span></label>)}</div></div>
         <div className="admin-form-actions wide"><button className="admin-primary" type="submit" disabled={testSaving}>{testSaving?'Saving…':editingTestId?'Update test draft':'Save test draft'}</button><button type="button" disabled={testSaving} onClick={(event)=>saveTest(event,'published')}>{editingTestId?'Update & publish':'Publish test'}</button>{editingTestId && <button type="button" disabled={testSaving} onClick={()=>{setEditingTestId(null);setTestForm({name:'',examType:'JEE Main',duration:180,questionCount:75,marks:300});setSelectedQuestionIds([])}}>Cancel edit</button>}</div>
       </form>
       <h3 className="admin-subheading">Saved tests ({tests.length})</h3>{tests.map((t)=><article className="admin-row admin-managed-row" key={t.id}><div><b>{t.name}</b><span>{t.exam_type} · {t.duration_minutes} min · {t.question_count} questions · {t.total_marks} marks · {t.attempt_count} attempts</span><span className="draft-pill">{t.status}</span></div><div className="admin-row-actions">{t.status !== 'published' && <button onClick={()=>changeTestStatus(t.id,'published')}>Publish</button>}{t.status === 'published' && <button onClick={()=>changeTestStatus(t.id,'closed')}>Close</button>}{t.status === 'closed' && <button onClick={()=>changeTestStatus(t.id,'draft')}>Reopen as draft</button>}<button onClick={()=>editTest(t.id)} disabled={Number(t.attempt_count)>0} title={Number(t.attempt_count)>0?'Tests with attempts are locked':'Edit test'}>Edit</button><button className="danger" onClick={()=>deleteTest(t.id)}>Delete</button></div></article>)}
