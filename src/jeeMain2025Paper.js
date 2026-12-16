@@ -139,7 +139,7 @@ const typedQuestions = {
     options: ['1.68 Pa·s', '1.99 Pa·s', '2.18 Pa·s', '2.38 Pa·s'], acceptedOptionIndexes: [1],
   },
   33: {
-    text: 'An ideal gas is initially at pressure P₀ and volume V₀. It is isothermally expanded to four times its initial volume, then isobarically compressed to its original volume. Finally, it is cooled isochorically to its initial state. The amount of heat exchanged in this process is',
+    text: 'An ideal gas is initially at pressure P₀ and volume V₀. It is isothermally expanded to four times its initial volume, then isobarically compressed to its original volume. Finally, it is heated isochorically to its initial state. The amount of heat exchanged in this process is',
     options: ['P₀V₀(2 ln 2 − 0.75)', 'P₀V₀(ln 2 − 0.75)', 'P₀V₀(2 ln 2 − 0.25)', 'P₀V₀(ln 2 − 0.25)'], acceptedOptionIndexes: [0],
   },
   34: {
