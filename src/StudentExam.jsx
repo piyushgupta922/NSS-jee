@@ -58,7 +58,17 @@ function StudentExam({ attempt, onExit }) {
   const currentAnswer = current ? answers[current.question_id] ?? '' : ''
   const answeredCount = questions.filter((q) => String(answers[q.question_id] ?? '').trim() !== '').length
   const timeLabel = `${String(Math.floor(secondsLeft / 3600)).padStart(2, '0')}:${String(Math.floor((secondsLeft % 3600) / 60)).padStart(2, '0')}:${String(secondsLeft % 60).padStart(2, '0')}`
-  const subjectGroups = useMemo(() => [...new Set(questions.map((q) => q.subject || 'General'))], [questions])
+  const sectionGroups = useMemo(() => {
+    const groups = new Map()
+    questions.forEach((question, questionIndex) => {
+      const typeLabel = question.question_type === 'MCQ' ? 'Section A · MCQ' : 'Section B · Numerical'
+      const label = (question.subject || 'General') + ' · ' + typeLabel
+      if (!groups.has(label)) groups.set(label, [])
+      groups.get(label).push(questionIndex)
+    })
+    return [...groups.entries()].map(([label, indexes]) => ({ label, indexes }))
+  }, [questions])
+  const currentSectionLabel = current ? (current.subject || 'General') + ' · ' + (current.question_type === 'MCQ' ? 'Section A · MCQ' : 'Section B · Numerical') : ''
   const subjectResults = useMemo(() => {
     const totals = new Map()
     for (const question of reviewQuestions) {
@@ -201,6 +211,7 @@ function StudentExam({ attempt, onExit }) {
     <div className="student-exam-layout">
       <section className="student-exam-main">
         <div className="student-exam-meta"><span>{current.subject || 'General'} {current.chapter ? `· ${current.chapter}` : ''}</span><span>Question {index + 1} of {questions.length}</span></div>
+        <nav className="student-exam-section-tabs" role="tablist" aria-label="Exam sections">{sectionGroups.map((group) => <button type="button" key={group.label} role="tab" aria-selected={currentSectionLabel === group.label} className={currentSectionLabel === group.label ? 'active' : ''} onClick={() => setIndex(group.indexes[0])}><span>{group.label}</span><small>{group.indexes.length} questions</small></button>)}</nav>
         <div className="student-question-panel">
           <div className="student-question-title"><b>Question {index + 1}</b><span>{current.question_type === 'MCQ' ? 'Multiple choice' : 'Numerical answer'}</span></div>
           <div className="student-question-statement">{current.statement}</div>
@@ -214,7 +225,7 @@ function StudentExam({ attempt, onExit }) {
       <aside className="student-exam-sidebar">
         <div className="student-progress-heading"><b>Question palette</b><span>{answeredCount}/{questions.length} answered</span></div>
         <div className="student-status-legend"><span><i className="answered" /> Answered</span><span><i className="unanswered" /> Unanswered</span><span><i className="review" /> Review</span></div>
-        {subjectGroups.map((subject) => <section className="student-palette-group" key={subject}><h3>{subject}</h3><div>{questions.map((q, i) => q.subject === subject && <button type="button" key={q.question_id} className={`student-palette-button ${questionStatus(q, i)} ${i === index ? 'active' : ''}`} onClick={() => setIndex(i)}>{i + 1}</button>)}</div></section>)}
+        {sectionGroups.map((group) => <section className="student-palette-group" key={group.label}><h3>{group.label}</h3><div>{group.indexes.map((i) => { const q = questions[i]; return <button type="button" key={q.question_id} className={`student-palette-button ${questionStatus(q, i)} ${i === index ? 'active' : ''}`} onClick={() => setIndex(i)}>{i + 1}</button> })}</div></section>)}
         <div className="student-progress-track"><i style={{ width: `${questions.length ? answeredCount / questions.length * 100 : 0}%` }} /></div>
         <button className="student-submit-button" onClick={() => setConfirmSubmit(true)}>Submit test</button>
       </aside>
