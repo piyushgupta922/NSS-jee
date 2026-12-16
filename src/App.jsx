@@ -85,16 +85,12 @@ function App() {
     }
     const { data: activeData, error: activeError } = await supabase.rpc('student_get_active_attempt')
     setLaunchingTestId(null)
-    if (activeError || !activeData?.length) {
-      setTestsError(activeError?.message || 'The attempt started, but its session could not be loaded. Refresh the page to resume.')
-      return
-    }
-    const activeRow = activeData.find((row) => row.attempt_id === attemptId) || activeData[0]
-    setActiveAttempt({
+    const activeRow = activeData?.find((row) => row.attempt_id === attemptId) || activeData?.[0]
+    setActiveAttempt(activeRow ? {
       id: activeRow.attempt_id,
       started_at: activeRow.started_at,
       test: { id: activeRow.test_id, name: activeRow.test_name, exam_type: activeRow.exam_type, duration_minutes: activeRow.duration_minutes, total_marks: activeRow.total_marks }
-    })
+    } : { id: attemptId, started_at: new Date().toISOString(), test })
   }
 
   const closeMenu = () => setMenuOpen(false)
