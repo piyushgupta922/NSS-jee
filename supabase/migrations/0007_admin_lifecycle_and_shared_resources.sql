@@ -36,7 +36,7 @@ returns void language plpgsql security definer set search_path = public, private
 as $$
 begin
   if not public.is_admin() then raise exception 'Administrator access required' using errcode = '42501'; end if;
-  if p_status not in ('draft','published','closed') then raise exception 'Invalid test status'; end if;
+  if p_status is null or p_status not in ('draft','published','closed') then raise exception 'Invalid test status'; end if;
   if p_status = 'published' and not exists (select 1 from public.test_questions where test_id = p_test_id) then
     raise exception 'Add at least one question before publishing';
   end if;
@@ -104,7 +104,7 @@ as $$
 declare saved_id uuid;
 begin
   if not public.is_admin() then raise exception 'Administrator access required' using errcode = '42501'; end if;
-  if p_payload->>'subject' not in ('Physics','Chemistry','Mathematics')
+  if p_payload is null or p_payload->>'subject' not in ('Physics','Chemistry','Mathematics')
     or coalesce(trim(p_payload->>'chapter'),'') = ''
     or coalesce(trim(p_payload->>'title'),'') = ''
     or coalesce(p_payload->>'url','') !~ '^https?://' then
@@ -139,8 +139,8 @@ create or replace function public.student_list_published_resources()
 returns table (id uuid, subject text, chapter text, title text, url text)
 language sql stable security definer set search_path = public
 as $$
-  select id,subject,chapter,title,url from public.resources
-  where is_published order by subject,chapter,title;
+  select r.id,r.subject,r.chapter,r.title,r.url from public.resources r
+  where r.is_published order by r.subject,r.chapter,r.title;
 $$;
 
 revoke all on function public.admin_get_test_for_edit(uuid) from public;
