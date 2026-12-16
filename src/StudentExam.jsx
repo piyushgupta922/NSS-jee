@@ -14,6 +14,9 @@ function StudentExam({ attempt, onExit }) {
   const [secondsLeft, setSecondsLeft] = useState(() => Math.max(0, Math.ceil((Date.parse(attempt.started_at) + Number(test.duration_minutes) * 60000 - Date.now()) / 1000)))
   const [confirmSubmit, setConfirmSubmit] = useState(false)
   const [result, setResult] = useState(null)
+  const [reviewQuestions, setReviewQuestions] = useState([])
+  const [reviewLoading, setReviewLoading] = useState(false)
+  const [reviewError, setReviewError] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const saveQueueRef = useRef(Promise.resolve())
   const saveFailuresRef = useRef(new Map())
@@ -121,7 +124,14 @@ function StudentExam({ attempt, onExit }) {
     const { data, error: submitError } = await supabase.rpc('student_submit_attempt', { p_attempt_id: attemptId })
     setSubmitting(false)
     if (submitError) setError(submitError.message)
-    else setResult(Array.isArray(data) ? data[0] : data)
+    else {
+      setResult(Array.isArray(data) ? data[0] : data)
+      setReviewLoading(true)
+      const { data: reviewData, error: loadReviewError } = await supabase.rpc('student_get_attempt_review', { p_attempt_id: attemptId })
+      if (loadReviewError) setReviewError(loadReviewError.message)
+      else setReviewQuestions(reviewData || [])
+      setReviewLoading(false)
+    }
   }
 
   const questionStatus = (q, i) => {
@@ -141,7 +151,23 @@ function StudentExam({ attempt, onExit }) {
     <div className="student-result-stats"><span><b>{result.correct_count ?? 0}</b>Correct</span><span><b>{result.incorrect_count ?? 0}</b>Incorrect</span><span><b>{result.unattempted_count ?? 0}</b>Unattempted</span></div>
     <p>Your responses have been submitted and evaluated using the answer keys configured for this test.</p>
     <button onClick={onExit}>Back to test catalogue</button>
-  </section></main>
+  </section>
+  <section className="student-result-review">
+    <h2>Answer review</h2>
+    {reviewLoading && <p>Loading explanations…</p>}
+    {reviewError && <p className="student-exam-error" role="alert">The score was saved, but answer review could not be loaded: {reviewError}</p>}
+    {!reviewLoading && reviewQuestions.map((question, i) => {
+      const status = question.student_answer === null ? 'Unattempted' : question.is_correct ? 'Correct' : 'Incorrect'
+      const answerText = (answer) => question.question_type === 'MCQ' && /^[0-3]$/.test(String(answer)) ? String.fromCharCode(65 + Number(answer)) : answer
+      return <article className="student-review-question" key={question.question_id}>
+        <div className="student-review-heading"><b>Question {i + 1} · {question.subject}</b><span className={question.is_correct ? 'is-correct' : question.student_answer === null ? 'is-unattempted' : 'is-incorrect'}>{status}</span></div>
+        <div className="student-review-statement">{question.statement}</div>
+        <div className="student-review-answers"><span>Your answer: <b>{question.student_answer === null ? 'Not attempted' : answerText(question.student_answer)}</b></span><span>Correct answer: <b>{answerText(question.correct_answer)}</b></span></div>
+        {question.solution && <p className="student-review-solution"><b>Explanation:</b> {question.solution}</p>}
+      </article>
+    })}
+  </section>
+  </main>
 
   return <main className="student-exam-page">
     <header className="student-exam-header"><div><b>NSS JEE CELL</b><span>{test.exam_type} · {test.name}</span></div><div className="student-exam-clock">Time left <strong>{timeLabel}</strong></div></header>
