@@ -43,6 +43,11 @@ begin
   if (select count(*) from public.questions q where q.id = any(p_question_ids) and q.is_active) <> question_total then
     raise exception 'One or more selected questions do not exist or are inactive';
   end if;
+  if (select count(*) from public.questions q
+      join private.question_answers a on a.question_id = q.id
+      where q.id = any(p_question_ids) and q.is_active) <> question_total then
+    raise exception 'Every selected question must have a verified answer key before the test can be saved or published';
+  end if;
 
   next_status := case when p_payload->>'status' = 'published' then 'published' else 'draft' end;
 
