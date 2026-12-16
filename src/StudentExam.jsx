@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import './StudentExam.css'
 import { supabase } from './lib/supabase'
 
@@ -54,10 +54,6 @@ function StudentExam({ attempt, onExit }) {
     return () => window.clearInterval(timer)
   }, [attempt.started_at, test.duration_minutes, result])
 
-  useEffect(() => {
-    if (secondsLeft === 0 && questions.length && !result && !submitting) submitAttempt(true)
-  }, [secondsLeft, questions.length, result, submitting])
-
   const current = questions[index]
   const currentAnswer = current ? answers[current.question_id] ?? '' : ''
   const answeredCount = questions.filter((q) => String(answers[q.question_id] ?? '').trim() !== '').length
@@ -105,7 +101,7 @@ function StudentExam({ attempt, onExit }) {
     if (index < questions.length - 1) setIndex(index + 1)
   }
 
-  async function submitAttempt(automaticExpiry = false) {
+  const submitAttempt = useCallback(async () => {
     if (submitting || result) return
     setSubmitting(true)
     setConfirmSubmit(false)
@@ -145,7 +141,11 @@ function StudentExam({ attempt, onExit }) {
       else setReviewQuestions(reviewData || [])
       setReviewLoading(false)
     }
-  }
+  }, [submitting, result, attemptId, attempt.started_at, test.duration_minutes])
+
+  useEffect(() => {
+    if (secondsLeft === 0 && questions.length && !result && !submitting) submitAttempt()
+  }, [secondsLeft, questions.length, result, submitting, submitAttempt])
 
   const questionStatus = (q, i) => {
     const answered = String(answers[q.question_id] ?? '').trim() !== ''
