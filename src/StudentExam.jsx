@@ -59,6 +59,19 @@ function StudentExam({ attempt, onExit }) {
   const answeredCount = questions.filter((q) => String(answers[q.question_id] ?? '').trim() !== '').length
   const timeLabel = `${String(Math.floor(secondsLeft / 3600)).padStart(2, '0')}:${String(Math.floor((secondsLeft % 3600) / 60)).padStart(2, '0')}:${String(secondsLeft % 60).padStart(2, '0')}`
   const subjectGroups = useMemo(() => [...new Set(questions.map((q) => q.subject || 'General'))], [questions])
+  const subjectResults = useMemo(() => {
+    const totals = new Map()
+    for (const question of reviewQuestions) {
+      const subject = question.subject || 'General'
+      const item = totals.get(subject) || { subject, correct: 0, incorrect: 0, unattempted: 0, score: 0, totalMarks: 0 }
+      item.totalMarks += Number(question.marks || 0)
+      if (question.student_answer === null || String(question.student_answer).trim() === '') item.unattempted += 1
+      else if (question.is_correct) { item.correct += 1; item.score += Number(question.marks || 0) }
+      else { item.incorrect += 1; item.score -= Number(question.negative_marks || 0) }
+      totals.set(subject, item)
+    }
+    return [...totals.values()]
+  }, [reviewQuestions])
 
   const persist = (question, answer, marked = Boolean(reviews[question.question_id])) => {
     setSaving(true)
@@ -163,6 +176,7 @@ function StudentExam({ attempt, onExit }) {
     <div className="student-result-score">{Number(result.score ?? 0)} <small>/ {test.total_marks} marks</small></div>
     <div className="student-result-stats"><span><b>{result.correct_count ?? 0}</b>Correct</span><span><b>{result.incorrect_count ?? 0}</b>Incorrect</span><span><b>{result.unattempted_count ?? 0}</b>Unattempted</span></div>
     <p>Your responses have been submitted and evaluated using the answer keys configured for this test.</p>
+    {subjectResults.length > 0 && <section className="student-subject-results"><h2>Subject-wise performance</h2><div>{subjectResults.map((item) => <article key={item.subject}><header><b>{item.subject}</b><strong>{item.score.toFixed(2)} / {item.totalMarks.toFixed(2)}</strong></header><div className="student-subject-bar"><i style={{ width: `${item.totalMarks > 0 ? Math.max(0, Math.min(100, item.score / item.totalMarks * 100)) : 0}%` }} /></div><small>{item.correct} correct · {item.incorrect} incorrect · {item.unattempted} unattempted</small></article>)}</div></section>}
     <button onClick={onExit}>Back to test catalogue</button>
   </section>
   <section className="student-result-review">
