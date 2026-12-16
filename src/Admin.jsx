@@ -75,6 +75,8 @@ function Admin({ onExit }) {
   const [resources, setResources] = useState(() => read(RESOURCE_KEY))
   const [form, setForm] = useState(blank)
   const [testForm, setTestForm] = useState({ name: '', examType: 'JEE Main', duration: 180, questionCount: 75, marks: 300 })
+  const [selectedQuestionIds, setSelectedQuestionIds] = useState([])
+  const [testSaving, setTestSaving] = useState(false)
   const [resourceForm, setResourceForm] = useState({ subject: 'Physics', chapter: '', title: '', url: '' })
   const [notice, setNotice] = useState('')
   const [editingId, setEditingId] = useState(null)
@@ -160,14 +162,29 @@ function Admin({ onExit }) {
     const saved = await persistQuestions([...questions, ...imported]); if (saved) setNotice(`Imported ${imported.length} questions into the shared database. Verify each answer before publishing.`); event.target.value = ''
   }
   const exportQuestions = () => download('nss-jee-question-bank.csv', [headers, ...questions.map((q) => [q.subject,q.chapter,q.topic,q.difficulty,q.type,q.statement,...q.options,q.correctAnswer,q.marks,q.negativeMarks,q.solution,q.imageUrl])].map((r) => r.map(csvCell).join(',')).join('\n'))
-  const createTest = (event) => {
+  const saveTest = async (event, status = 'draft') => {
     event.preventDefault()
-    if (!testForm.name.trim()) return
-    const saved = persistTests([...tests, { ...testForm, id: crypto.randomUUID?.() ?? String(Date.now()), status: 'Draft', createdAt: new Date().toISOString() }])
-    if (saved) {
-      setTestForm({ name: '', examType: 'JEE Main', duration: 180, questionCount: 75, marks: 300 })
-      setNotice('Test draft created on this device.')
+    if (!testForm.name.trim()) { setNotice('Enter a test name.'); return }
+    if (!selectedQuestionIds.length) { setNotice('Select at least one question.'); return }
+    setTestSaving(true)
+    setNotice('')
+    const { error } = await supabase.rpc('admin_save_test', {
+      p_test_id: null,
+      p_payload: { name: testForm.name.trim(), examType: testForm.examType, duration: testForm.duration, marks: testForm.marks, status },
+      p_question_ids: selectedQuestionIds
+    })
+    if (error) {
+      setDatabaseError(error.message + '. Apply migration 0003_test_delivery_functions.sql.')
+      setTestSaving(false)
+      return
     }
+    const { data, error: listError } = await supabase.rpc('admin_list_tests')
+    if (listError) setDatabaseError(listError.message)
+    else setTests(data || [])
+    setTestForm({ name: '', examType: 'JEE Main', duration: 180, questionCount: 75, marks: 300 })
+    setSelectedQuestionIds([])
+    setNotice(status === 'published' ? 'Test published to the student catalogue.' : 'Test draft saved to the shared database.')
+    setTestSaving(false)
   }
   const addResource = (event) => {
     event.preventDefault()
@@ -190,9 +207,9 @@ function Admin({ onExit }) {
       <div className="admin-panel-heading"><div><h2>{editingId ? 'Edit question' : 'Create a question'}</h2><p>Add a question with its answer, marking scheme and optional image URL.</p></div><div className="admin-tools"><button onClick={exportTemplate}>Download CSV template</button><button onClick={exportQuestions}>Export questions CSV</button><label className="admin-upload">Import CSV<input type="file" accept=".csv,text/csv" onChange={importCSV} /></label></div></div>
       <form className="admin-form" onSubmit={saveQuestion}>
         <label>Subject<select value={form.subject} onChange={(e)=>update('subject',e.target.value)}><option>Physics</option><option>Chemistry</option><option>Mathematics</option></select></label>
-        <label>Chapter<input value={form.chapter} onChange={(e)=>update('chapter',e.target.value)} placeholder="e.g. Kinematics" required /></label>
-        <label>Topic<input value={form.topic} onChange={(e)=>update('topic',e.target.value)} placeholder="Optional topic" /></label>
-        <label>Difficulty<select value={form.difficulty} onChange={(e)=>update('difficulty',e.target.value)}><option>Easy</option><option>Medium</option><option>Hard</option></select></label>
+       <form className="admin-form" onSubmit={(event)=>saveTest(event,'draft')}><label className="wide">Test name<input required value={testForm.name} onChange={(e)=>setTestForm({...testForm,name:e.target.value})} placeholder="e.g. JEE Main Full Syllabus Test 01" /></label><label>Exam type<select value={testForm.examType} onChange={(e)=>setTestForm({...testForm,examType:e.target.value})}><option>JEE Main</option><option>JEE Advanced</option></select></label><label>Duration (minutes)<input type="number" min="1" value={testForm.duration} onChange={(e)=>setTestForm({...testForm,duration:Number(e.target.value)})}/></label><label>Total marks<input type="number" min="1" value={testForm.marks} onChange={(e)=>setTestForm({...testForm,marks:Number(e.target.value)})}/></label><div className="wide"><h3>Select questions ({selectedQuestionIds.length} selected)</h3><div className="admin-question-list">{questions.map((q)=><label key={q.id} className="admin-row"><input type="checkbox" checked={selectedQuestionIds.includes(q.id)} onChange={(e)=>setSelectedQuestionIds((old)=>e.target.checked?[...old,q.id]:old.filter((id)=>id!==q.id))}/><span><b>{q.subject} · {q.chapter}</b><small>{q.statement}</small></span></label>)}</div></div><div className="admin-form-actions wide"><button className="admin-primary" type="submit" disabled={testSaving}>{testSaving?'Saving…':'Save test draft'}</button><button type="button" disabled={testSaving} onClick={(event)=>saveTest(event,'published')}>Publish test</button></div></form>
+       <h3 className="admin-subheading">Saved tests ({tests.length})</h3>{tests.map((t)=><article className="admin-row" key={t.id}><div><b>{t.name}</b><span>{t.exam_type} · {t.duration_minutes} min · {t.question_count} questions · {t.total_marks} marks</span></div><span className="draft-pill">{t.status}</span></article>)}
+       <p className="admin-footnote">Tests are stored in the shared Supabase database. Publishing makes a test visible to signed-in students.</p>
         <label>Question type<select value={form.type} onChange={(e)=>update('type',e.target.value)}><option>MCQ</option><option>Numerical</option></select></label>
         <label className="wide">Question statement<textarea value={form.statement} onChange={(e)=>update('statement',e.target.value)} required rows="4" placeholder="Enter the complete question..." /></label>
         {form.type === 'MCQ' && <div className="admin-options wide">{form.options.map((option,i)=><label key={i}>Option {String.fromCharCode(65+i)}<input value={option} onChange={(e)=>update('options',form.options.map((v,j)=>j===i?e.target.value:v))} required /></label>)}</div>}
