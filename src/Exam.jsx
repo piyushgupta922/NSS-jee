@@ -19,14 +19,22 @@ function Exam({ onExit }) {
   const [reviews, setReviews] = useState(new Set())
   const [visited, setVisited] = useState(new Set(['0-0']))
   const [secondsLeft, setSecondsLeft] = useState(jeeMainPaper.durationSeconds)
+  const [deadlineAt, setDeadlineAt] = useState(null)
   const [showSubmit, setShowSubmit] = useState(false)
   const [submitted, setSubmitted] = useState(false)
 
   useEffect(() => {
-    if (stage !== 'exam' || submitted) return undefined
-    const timer = window.setInterval(() => setSecondsLeft((seconds) => Math.max(0, seconds - 1)), 1000)
+    if (stage !== 'exam' || submitted || deadlineAt === null) return undefined
+
+    const updateRemainingTime = () => {
+      const remaining = Math.max(0, Math.ceil((deadlineAt - Date.now()) / 1000))
+      setSecondsLeft(remaining)
+    }
+
+    updateRemainingTime()
+    const timer = window.setInterval(updateRemainingTime, 1000)
     return () => window.clearInterval(timer)
-  }, [stage, submitted])
+  }, [stage, deadlineAt, submitted])
 
   useEffect(() => {
     if (stage === 'exam' && secondsLeft === 0 && !submitted) {
@@ -97,6 +105,7 @@ function Exam({ onExit }) {
     } catch {
       // Continue in the app viewport if the browser blocks fullscreen.
     }
+    setDeadlineAt(Date.now() + jeeMainPaper.durationSeconds * 1000)
     setStage('exam')
   }
   const leaveExam = () => {
