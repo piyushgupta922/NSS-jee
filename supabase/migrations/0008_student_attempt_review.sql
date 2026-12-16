@@ -2,7 +2,7 @@
 create or replace function public.student_get_attempt_review(p_attempt_id uuid)
 returns table (
   question_id uuid,
-  position integer,
+  "position" integer,
   subject text,
   chapter text,
   question_type text,
