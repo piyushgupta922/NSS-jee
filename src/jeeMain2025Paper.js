@@ -156,7 +156,7 @@ const typedQuestions = {
   },
   37: {
     text: 'An electric bulb rated 100 W–220 V is connected to an AC source of RMS voltage 220 V. The peak value of current through the bulb is',
-    options: ['0.45 A', '0.32 A', '0.64 A', '2.2 A'], acceptedOptionIndexes: [0],
+    options: ['0.45 A', '0.32 A', '0.64 A', '2.2 A'], acceptedOptionIndexes: [2],
   },
   38: {
     text: 'A 100 pF capacitor is charged to 60 V using a battery, and the battery is removed. A second uncharged capacitor is connected to the first in parallel. If the final voltage across the second capacitor is 20 V, its capacitance is',
@@ -276,7 +276,7 @@ const typedQuestions = {
   },
   67: {
     text: 'Bromobenzene is first treated with SO₃/H₂SO₄ and the major product A is then treated with Br₂/Fe to give major product B. Identify A and B.',
-    options: ['A: ortho-bromobenzenesulfonic acid; B: 2,6-dibromobenzenesulfonic acid', 'A: ortho-bromobenzenesulfonic acid; B: 2,5-dibromobenzenesulfonic acid', 'A: para-bromobenzenesulfonic acid; B: 2,4-dibromobenzenesulfonic acid with the additional Br adjacent to SO₃H', 'A: para-bromobenzenesulfonic acid; B: 2,4-dibromobenzenesulfonic acid with the additional Br ortho to the original Br'], acceptedOptionIndexes: [3],
+    options: ['A: ortho-bromobenzenesulfonic acid; B: 2,6-dibromobenzenesulfonic acid', 'A: ortho-bromobenzenesulfonic acid; B: additional bromine para to SO₃H', 'A: para-bromobenzenesulfonic acid; B: 2,4-dibromobenzenesulfonic acid with the additional Br adjacent to SO₃H', 'A: para-bromobenzenesulfonic acid; B: additional bromine ortho to the original Br and meta to SO₃H'], acceptedOptionIndexes: [3],
   },
   68: {
     text: 'The major product P formed when Ph–CO–CHO is heated with KOH is',
