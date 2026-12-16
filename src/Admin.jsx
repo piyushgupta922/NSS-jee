@@ -84,7 +84,7 @@ function Admin({ onExit }) {
     const loadTests = async () => {
       const { data, error } = await supabase.rpc('admin_list_tests_with_attempts')
       if (!active) return
-      if (error) setDatabaseError('Could not load shared tests: ' + error.message + '. Apply migration 0003_test_delivery_functions.sql.')
+      if (error) setDatabaseError('Could not load shared tests: ' + error.message + '. Apply migrations 0003 and 0010 in Supabase SQL Editor.')
       else setTests(data || [])
     }
     loadTests()
