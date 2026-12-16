@@ -1,5 +1,5 @@
--- Correct decimal answer validation for existing installations.
--- Replaces the scoring RPC without changing its public signature.
+-- Correct decimal answer validation for databases that already applied migration 0003.
+-- The character class [.] matches a literal decimal point without backslash escaping.
 create or replace function public.student_submit_attempt(p_attempt_id uuid)
 returns table (
   score numeric,
@@ -44,8 +44,8 @@ begin
           or (aa.answer ~ '^[0-3]$' and a.correct_answer ~ '^[A-D]$'
               and aa.answer::integer = ascii(upper(a.correct_answer)) - ascii('A'))
         else
-          aa.answer ~ '^-?[0-9]+(\\.[0-9]+)?$'
-          and a.correct_answer ~ '^-?[0-9]+(\\.[0-9]+)?$'
+          aa.answer ~ '^-?[0-9]+([.][0-9]+)?$'
+          and a.correct_answer ~ '^-?[0-9]+([.][0-9]+)?$'
           and aa.answer::numeric = a.correct_answer::numeric
       end
     )),
@@ -56,8 +56,8 @@ begin
           or (aa.answer ~ '^[0-3]$' and a.correct_answer ~ '^[A-D]$'
               and aa.answer::integer = ascii(upper(a.correct_answer)) - ascii('A'))
         else
-          aa.answer ~ '^-?[0-9]+(\\.[0-9]+)?$'
-          and a.correct_answer ~ '^-?[0-9]+(\\.[0-9]+)?$'
+          aa.answer ~ '^-?[0-9]+([.][0-9]+)?$'
+          and a.correct_answer ~ '^-?[0-9]+([.][0-9]+)?$'
           and aa.answer::numeric = a.correct_answer::numeric
       end
     )),
@@ -80,8 +80,8 @@ begin
             or (aa.answer ~ '^[0-3]$' and a.correct_answer ~ '^[A-D]$'
                 and aa.answer::integer = ascii(upper(a.correct_answer)) - ascii('A'))
           else
-            aa.answer ~ '^-?[0-9]+(\\.[0-9]+)?$'
-            and a.correct_answer ~ '^-?[0-9]+(\\.[0-9]+)?$'
+            aa.answer ~ '^-?[0-9]+([.][0-9]+)?$'
+            and a.correct_answer ~ '^-?[0-9]+([.][0-9]+)?$'
             and aa.answer::numeric = a.correct_answer::numeric
         end
       ) then q.marks
@@ -109,5 +109,4 @@ begin
     unanswered_total, now();
 end;
 $$;
-
 
