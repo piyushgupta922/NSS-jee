@@ -7,7 +7,7 @@ import Auth from './Auth'
 import { isSupabaseConfigured, supabase } from './lib/supabase'
 
 const tests = [
-  { id: 'main-2025-apr-03-s2', category: 'JEE Main', title: '3 April 2025 · Shift 2', detail: 'Previous-year paper · B.E./B.Tech', duration: '3 hours', questions: '75 questions', status: 'Import in progress', kind: 'real', source: 'local' },
+  { id: 'main-2025-apr-03-s2', category: 'JEE Main', title: '3 April 2025 · Shift 2', detail: 'Previous-year paper · B.E./B.Tech', duration: '3 hours', questions: '75 questions', status: 'Transcribed · scored preview', kind: 'real', source: 'local' },
   { id: 'main-pyq-2025', category: 'JEE Main', title: 'JEE Main 2025 · All shifts', detail: 'Previous-year papers and shift-wise practice', duration: '3 hours each', questions: 'Shift-wise papers', status: 'Source collection', kind: 'real', source: 'main' },
   { id: 'main-pyq-2024', category: 'JEE Main', title: 'JEE Main 2024 · All shifts', detail: 'Previous-year papers and shift-wise practice', duration: '3 hours each', questions: 'Shift-wise papers', status: 'Source collection', kind: 'real', source: 'main' },
   { id: 'adv-2025-p1', category: 'JEE Advanced', title: 'JEE Advanced 2025 · Paper 1', detail: 'Official previous-year question paper', duration: '3 hours', questions: 'Paper 1', status: 'Official paper archive', kind: 'real', source: 'advanced' },
