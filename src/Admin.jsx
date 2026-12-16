@@ -5,14 +5,6 @@ import { isSupabaseConfigured, supabase } from './lib/supabase'
 const QUESTION_KEY = 'nss-jee-questions-v1'
 const TEST_KEY = 'nss-jee-tests-v1'
 const read = (key) => { try { return JSON.parse(localStorage.getItem(key) || '[]') } catch { return [] } }
-const save = (key, value) => {
-  try {
-    localStorage.setItem(key, JSON.stringify(value))
-    return true
-  } catch {
-    return false
-  }
-}
 const blank = { subject: 'Physics', chapter: '', topic: '', difficulty: 'Medium', type: 'MCQ', statement: '', options: ['', '', '', ''], correctAnswer: 'A', marks: 4, negativeMarks: 1, solution: '', imageUrl: '' }
 
 function parseCSV(text) {
@@ -71,7 +63,7 @@ function Admin({ onExit }) {
   const [tab, setTab] = useState('questions')
   const [questions, setQuestions] = useState(() => read(QUESTION_KEY))
   const [tests, setTests] = useState(() => read(TEST_KEY))
-  const [resources, setResources] = useState(() => read(RESOURCE_KEY))
+  const [resources, setResources] = useState([])
   const [form, setForm] = useState(blank)
   const [testForm, setTestForm] = useState({ name: '', examType: 'JEE Main', duration: 180, questionCount: 75, marks: 300 })
   const [selectedQuestionIds, setSelectedQuestionIds] = useState([])
