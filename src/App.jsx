@@ -37,6 +37,9 @@ function App() {
   const [adminOpen, setAdminOpen] = useState(false)
   const [authMode, setAuthMode] = useState(null)
   const [session, setSession] = useState(null)
+  const [mentorshipForm, setMentorshipForm] = useState({ full_name: '', email: '', phone: '', class_level: 'Class 11', message: '' })
+  const [mentorshipSaving, setMentorshipSaving] = useState(false)
+  const [mentorshipNotice, setMentorshipNotice] = useState('')
 
   useEffect(() => {
     if (!isSupabaseConfigured || !supabase) return undefined
@@ -81,6 +84,26 @@ function App() {
     loadPublishedTests()
     return () => { active = false }
   }, [session])
+
+  const submitMentorship = async (event) => {
+    event.preventDefault()
+    if (!supabase) { setMentorshipNotice('The application service is not configured yet.'); return }
+    setMentorshipSaving(true)
+    setMentorshipNotice('')
+    const { error } = await supabase.from('mentorship_registrations').insert([{
+      ...mentorshipForm,
+      full_name: mentorshipForm.full_name.trim(),
+      email: mentorshipForm.email.trim(),
+      phone: mentorshipForm.phone.trim() || null,
+      message: mentorshipForm.message.trim() || null,
+    }])
+    if (error) setMentorshipNotice(error.message)
+    else {
+      setMentorshipForm({ full_name: '', email: '', phone: '', class_level: 'Class 11', message: '' })
+      setMentorshipNotice('Your mentorship enquiry has been submitted. The NSS JEE Cell team can now review it.')
+    }
+    setMentorshipSaving(false)
+  }
 
   const launchPublishedTest = async (test) => {
     if (!session) {
@@ -220,7 +243,18 @@ function App() {
           <div className="steps-list"><article><span className="step-index">01</span><div><h3>Choose a test</h3><p>Pick a JEE Main or Advanced style paper that fits your preparation.</p></div><span className="step-symbol">⌕</span></article><article><span className="step-index">02</span><div><h3>Attempt at your pace</h3><p>Navigate questions, mark for review, and track your time as you go.</p></div><span className="step-symbol">◷</span></article><article><span className="step-index">03</span><div><h3>Review and improve</h3><p>See your result and use every attempt to guide what you study next.</p></div><span className="step-symbol">↗</span></article></div>
         </div></section>
 
-        <section className="mentorship-section section-wrap" id="mentorship"><div className="mentor-icon">✳</div><div><div className="eyebrow"><span className="eyebrow-line" /> YOU DON'T HAVE TO FIGURE IT OUT ALONE</div><h2>Guidance from someone<br />who's <em>been there.</em></h2><p>Explore mentorship opportunities and learning resources from NSS JEE Cell, IIT Roorkee.</p></div><a className="button button-outline" href="mailto:nssjeecell@iitr.ac.in?subject=JEE%20Mentorship%20Enquiry">Explore mentorship <Arrow diagonal /></a></section>
+        <section className="mentorship-section section-wrap" id="mentorship">
+          <div className="mentor-icon">✳</div>
+          <div><div className="eyebrow"><span className="eyebrow-line" /> YOU DON'T HAVE TO FIGURE IT OUT ALONE</div><h2>Guidance from someone<br />who's <em>been there.</em></h2><p>Send an enquiry to the NSS JEE Cell team. Share a few details and the team can follow up with you.</p></div>
+          <form className="mentorship-form" onSubmit={submitMentorship}>
+            <label>Full name<input required maxLength="120" value={mentorshipForm.full_name} onChange={(e)=>setMentorshipForm({...mentorshipForm,full_name:e.target.value})} /></label>
+            <label>Email address<input required type="email" maxLength="254" value={mentorshipForm.email} onChange={(e)=>setMentorshipForm({...mentorshipForm,email:e.target.value})} /></label>
+            <label>Phone (optional)<input type="tel" maxLength="24" value={mentorshipForm.phone} onChange={(e)=>setMentorshipForm({...mentorshipForm,phone:e.target.value})} /></label>
+            <label>Current class<select value={mentorshipForm.class_level} onChange={(e)=>setMentorshipForm({...mentorshipForm,class_level:e.target.value})}><option>Class 11</option><option>Class 12</option><option>Dropper</option><option>Other</option></select></label>
+            <label className="mentorship-message-field">What guidance do you need? (optional)<textarea rows="3" maxLength="1200" value={mentorshipForm.message} onChange={(e)=>setMentorshipForm({...mentorshipForm,message:e.target.value})} /></label>
+            <div className="mentorship-form-footer"><button className="button button-outline" type="submit" disabled={mentorshipSaving}>{mentorshipSaving?'Submitting…':'Submit enquiry'}</button>{mentorshipNotice && <p role="status">{mentorshipNotice}</p>}</div>
+          </form>
+        </section>
 
         <section className="about-section" id="about"><div className="section-wrap about-inner"><div><div className="eyebrow"><span className="eyebrow-line" /> ABOUT NSS JEE CELL</div><h2>Students helping<br /><em>students move forward.</em></h2></div><div className="about-copy"><p>NSS JEE Cell, IIT Roorkee works to make quality JEE preparation more accessible. This platform is a student-led effort to bring structured practice and useful guidance to aspirants.</p><a className="text-link" href="mailto:nssjeecell@iitr.ac.in">Get in touch <Arrow /></a></div></div></section>
       </main>
