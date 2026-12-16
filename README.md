@@ -38,8 +38,8 @@ Never put a Supabase service-role key in a browser application or commit local e
 - CSV question import/export for the admin question bank.
 - Shared test creation, editing, publishing, closing and deletion in Supabase; tests with student attempts are protected from content changes or deletion.
 - Shared chapter resources with admin create/edit/publish/unpublish/delete controls and a student-facing resource library.
-- Student attempt history with scores and response counts for the latest 50 completed attempts.
-- Queued answer persistence that waits for pending saves before submission and blocks submission if a response save failed.
+- Student attempt history with scores and response counts for the latest 50 completed attempts, with answer review and explanations that can be reopened later.
+- Queued answer persistence that waits for pending saves before submission; failed saves are surfaced, and deadline expiry submits the answers already persisted on the server.
 - A bundled JEE Main paper preview plus a dynamic student exam interface for published tests, with question navigation, answer palette, review markers, countdown timer, answer autosaving, submission, and server-side evaluation.
 - Links to official JEE Main and JEE Advanced paper archives.
 
@@ -55,12 +55,13 @@ This repository is a development prototype, not a live examination service.
 - Scores for published tests are calculated server-side from the answer keys stored in the private schema. Only verified answer keys should be used.
 - Secure delivery and scoring RPCs are implemented for published tests. A production security review, monitoring, rate limiting, and full end-to-end testing remain necessary. Never expose private answer keys to student clients.
 - Mentorship registration and student-facing resource browsing need end-to-end verification.
+- Published tests must have answer keys for every question, and their configured total marks must equal the sum of question marks. Admins can see attempt counts; tests with attempts are locked against edits.
 
 Do not use this prototype for real examinations or enter real student personal data until the production backend, access controls, persistence, and security review are complete.
 
 ## Database migrations
 
-SQL migrations are in `supabase/migrations`. Apply them in order after reviewing the target project's current schema and migration history. The initial schema migration is intended for a fresh project and is not safe to blindly rerun against a partially initialized database. For the existing project, apply any migrations not yet run in this order: `0003_test_delivery_functions.sql`, `0004_fix_decimal_answer_scoring.sql`, `0005_resume_student_attempts.sql`, `0006_student_attempt_history.sql`, `0007_admin_lifecycle_and_shared_resources.sql`, `0008_student_attempt_review.sql`, and `0009_single_active_attempt.sql`. Do not rerun migrations already applied, and do not rerun `0001_initial_schema.sql` blindly.
+SQL migrations are in `supabase/migrations`. Apply them in order after reviewing the target project's current schema and migration history. The initial schema migration is intended for a fresh project and is not safe to blindly rerun against a partially initialized database. For the existing project, apply any migrations not yet run in this order: `0003_test_delivery_functions.sql`, `0004_fix_decimal_answer_scoring.sql`, `0005_resume_student_attempts.sql`, `0006_student_attempt_history.sql`, `0007_admin_lifecycle_and_shared_resources.sql`, `0008_student_attempt_review.sql`, `0009_single_active_attempt.sql`, and `0010_test_integrity_and_attempt_counts.sql`. Do not rerun migrations already applied, and do not rerun `0001_initial_schema.sql` blindly.
 
 ## Quality checks
 
