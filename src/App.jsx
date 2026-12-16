@@ -28,6 +28,8 @@ function App() {
   const [activeAttempt, setActiveAttempt] = useState(null)
   const [publishedTests, setPublishedTests] = useState([])
   const [attemptHistory, setAttemptHistory] = useState([])
+  const [studyResources, setStudyResources] = useState([])
+  const [resourcesError, setResourcesError] = useState('')
   const [historyError, setHistoryError] = useState('')
   const [testsLoading, setTestsLoading] = useState(false)
   const [testsError, setTestsError] = useState('')
@@ -49,6 +51,7 @@ function App() {
       if (!session || !supabase) {
         setPublishedTests([])
         setAttemptHistory([])
+        setStudyResources([])
         setActiveAttempt(null)
         return
       }
@@ -61,6 +64,9 @@ function App() {
       const { data: historyData, error: historyLoadError } = await supabase.rpc('student_list_attempt_history')
       if (active && historyLoadError) setHistoryError(historyLoadError.message)
       else if (active) { setAttemptHistory(historyData || []); setHistoryError('') }
+      const { data: resourceData, error: resourceLoadError } = await supabase.rpc('student_list_published_resources')
+      if (active && resourceLoadError) setResourcesError(resourceLoadError.message)
+      else if (active) { setStudyResources(resourceData || []); setResourcesError('') }
       const { data: activeData, error: activeError } = await supabase.rpc('student_get_active_attempt')
       if (active && !activeError && activeData?.length) {
         const activeRow = activeData[0]
@@ -186,6 +192,14 @@ function App() {
             {attemptHistory.length > 0 && <div className="student-history-list">{attemptHistory.map((attempt) => <article key={attempt.attempt_id}>
               <div><b>{attempt.test_name}</b><span>{attempt.exam_type} · {new Date(attempt.submitted_at || attempt.started_at).toLocaleString()}</span></div>
               <div className="student-history-score"><strong>{attempt.score ?? '—'} / {attempt.total_marks}</strong><small>{attempt.correct_count ?? 0} correct · {attempt.incorrect_count ?? 0} incorrect · {attempt.unattempted_count ?? 0} unattempted</small></div>
+            </article>)}</div>}
+          </section>}
+          {session && <section className="student-resources-block">
+            <div className="published-tests-heading"><div><h3>Chapter-wise study resources</h3><p>Resources shared by the NSS JEE Cell.</p></div><span>{studyResources.length} resources</span></div>
+            {resourcesError && <p className="published-tests-error" role="alert">{resourcesError}</p>}
+            {!resourcesError && studyResources.length === 0 && <p className="published-tests-message">No study resources have been published yet.</p>}
+            {studyResources.length > 0 && <div className="student-resource-grid">{studyResources.map((resource) => <article key={resource.id}>
+              <span>{resource.subject}</span><b>{resource.chapter}</b><a href={resource.url} target="_blank" rel="noreferrer">{resource.title} ↗</a>
             </article>)}</div>}
           </section>}
           {!session && <p className="published-tests-message sign-in-tests-message">Sign in to see tests published by the NSS JEE Cell. <button type="button" onClick={() => setAuthMode('login')}>Log in</button> or <button type="button" onClick={() => setAuthMode('signup')}>create an account</button>.</p>}
