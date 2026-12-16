@@ -22,7 +22,8 @@ function Auth({ onClose, initialMode = 'login' }) {
       setError('Authentication is not connected yet. Add the Supabase project URL and publishable key to .env.local, then restart the development server.')
       return
     }
-    if (mode !== 'reset' && password.length < 8) { setError('Use a password with at least 8 characters.'); return }
+    if (mode !== 'reset' && mode !== 'update-password' && password.length < 8) { setError('Use a password with at least 8 characters.'); return }
+    if (mode === 'update-password' && newPassword.length < 8) { setError('Use a new password with at least 8 characters.'); return }
     setBusy(true)
     try {
       if (mode === 'signup') {
