@@ -63,6 +63,8 @@ for (const [sectionIndex, section] of jeeMainPaper.sections.entries()) {
 }
 
 const perfect = calculatePaperScore(allCorrect, jeeMainPaper.sections, jeeMainPaper.questionCount)
+assert.equal(perfect.review.length, 75, 'Every question must appear in answer review.')
+assert.ok(perfect.review.every((item) => item.status === 'Correct'))
 assert.deepEqual(
   { score: perfect.score, correct: perfect.correct, incorrect: perfect.incorrect, unattempted: perfect.unattempted, available: perfect.scoringAvailable },
   { score: 300, correct: 75, incorrect: 0, unattempted: 0, available: true },
