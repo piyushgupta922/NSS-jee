@@ -136,17 +136,22 @@ function Admin({ onExit }) {
     return () => { active = false }
   }, [access])
   const filtered = useMemo(() => questions.filter((q) => [q.statement, q.subject, q.chapter, q.topic].join(' ').toLowerCase().includes(search.toLowerCase())), [questions, search])
+  const questionPayload = (q) => ({ subject: q.subject, chapter: q.chapter, topic: q.topic || '', difficulty: q.difficulty, type: q.type, statement: q.statement, options: q.options || [], correctAnswer: q.correctAnswer, marks: q.marks, negativeMarks: q.negativeMarks, solution: q.solution || '', imageUrl: q.imageUrl || '' })
   const persistQuestions = async (next) => {
     setDatabaseError('')
-    const previousIds = new Set(questions.map((q) => q.id))
+    const previousById = new Map(questions.map((q) => [q.id, q]))
     const nextIds = new Set(next.map((q) => q.id))
     for (const q of next) {
-      const payload = { subject: q.subject, chapter: q.chapter, topic: q.topic, difficulty: q.difficulty, type: q.type, statement: q.statement, options: q.options, correctAnswer: q.correctAnswer, marks: q.marks, negativeMarks: q.negativeMarks, solution: q.solution, imageUrl: q.imageUrl }
-      const { error } = await supabase.rpc('admin_save_question', { p_question_id: previousIds.has(q.id) ? q.id : null, p_payload: payload })
+      const previous = previousById.get(q.id)
+      if (previous && JSON.stringify(questionPayload(previous)) === JSON.stringify(questionPayload(q))) continue
+      const { error } = await supabase.rpc('admin_save_question', { p_question_id: previous ? q.id : null, p_payload: questionPayload(q) })
       if (error) { setDatabaseError(error.message); return false }
     }
     for (const q of questions) {
-      if (!nextIds.has(q.id)) { const { error } = await supabase.rpc('admin_delete_question', { p_question_id: q.id }); if (error) { setDatabaseError(error.message); return false } }
+      if (!nextIds.has(q.id)) {
+        const { error } = await supabase.rpc('admin_delete_question', { p_question_id: q.id })
+        if (error) { setDatabaseError(error.message); return false }
+      }
     }
     const { data, error } = await supabase.rpc('admin_list_questions')
     if (error) { setDatabaseError(error.message); return false }
@@ -157,7 +162,11 @@ function Admin({ onExit }) {
   const saveQuestion = async (event) => {
     event.preventDefault()
     if (!form.statement.trim() || !form.chapter.trim()) { setNotice('Question statement and chapter are required.'); return }
+    if (!['MCQ', 'Numerical'].includes(form.type)) { setNotice('Choose a supported question type.'); return }
     if (form.type === 'MCQ' && (!form.options.every((v) => v.trim()) || !['A','B','C','D'].includes(form.correctAnswer))) { setNotice('Add all four options and select the correct option.'); return }
+    if (form.type === 'Numerical' && !String(form.correctAnswer).trim()) { setNotice('Enter the verified numerical answer.'); return }
+    if (!(Number(form.marks) > 0) || !(Number(form.negativeMarks) >= 0)) { setNotice('Marks must be positive and negative marks cannot be below zero.'); return }
+    if (form.imageUrl.trim()) { try { const image = new URL(form.imageUrl); if (!['http:', 'https:'].includes(image.protocol)) throw new Error(); } catch { setNotice('Image URL must be a valid HTTP or HTTPS URL.'); return } }
     const nextQuestion = { ...form, id: editingId || (crypto.randomUUID?.() ?? String(Date.now())), createdAt: new Date().toISOString() }
     const saved = await persistQuestions(editingId ? questions.map((q) => q.id === editingId ? nextQuestion : q) : [...questions, nextQuestion])
     if (!saved) return
@@ -175,8 +184,11 @@ function Admin({ onExit }) {
     const imported = rows.map((r) => {
       const get = (name, fallback = '') => r[index[name]] ?? fallback
       return { ...blank, subject: get('subject','Physics'), chapter: get('chapter'), topic: get('topic'), difficulty: get('difficulty','Medium'), type: get('type','MCQ').toUpperCase(), statement: get('statement'), options: ['A','B','C','D'].map((letter) => get('option'+letter)), correctAnswer: get('correctAnswer','A').toUpperCase(), marks: Number(get('marks',4)), negativeMarks: Number(get('negativeMarks',1)), solution: get('solution'), imageUrl: get('imageUrl'), id: crypto.randomUUID?.() ?? String(Date.now()+Math.random()) }
-    }).filter((q) => q.statement.trim() && q.chapter.trim())
-    const saved = await persistQuestions([...questions, ...imported]); if (saved) setNotice(`Imported ${imported.length} questions into the shared database. Verify each answer before publishing.`); event.target.value = ''
+    }).filter((q) => q.statement.trim() && q.chapter.trim() && q.correctAnswer.trim() && Number.isFinite(q.marks) && q.marks > 0 && Number.isFinite(q.negativeMarks) && q.negativeMarks >= 0 && (q.type === 'Numerical' || (q.type === 'MCQ' && q.options.every((option) => option.trim()) && ['A','B','C','D'].includes(q.correctAnswer))))
+    if (!imported.length) { setNotice('No valid questions were found. Check question text, chapter, type, options, answer and marks.'); event.target.value = ''; return }
+    const saved = await persistQuestions([...questions, ...imported])
+    if (saved) setNotice(`Imported ${imported.length} valid questions. Verify every answer before publishing.`)
+    event.target.value = ''
   }
   const exportQuestions = () => download('nss-jee-question-bank.csv', [headers, ...questions.map((q) => [q.subject,q.chapter,q.topic,q.difficulty,q.type,q.statement,...q.options,q.correctAnswer,q.marks,q.negativeMarks,q.solution,q.imageUrl])].map((r) => r.map(csvCell).join(',')).join('\n'))
   const saveTest = async (event, status = 'draft') => {
