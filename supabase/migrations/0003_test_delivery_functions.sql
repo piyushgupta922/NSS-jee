@@ -342,3 +342,49 @@ grant execute on function public.student_list_published_tests() to authenticated
 grant execute on function public.student_start_test(uuid) to authenticated;
 grant execute on function public.student_save_attempt_answer(uuid, uuid, text, boolean) to authenticated;
 grant execute on function public.student_submit_attempt(uuid) to authenticated;
+
+-- Return only question content for the authenticated owner of an active attempt.
+-- Correct answers and private answer keys are deliberately excluded.
+create or replace function public.student_get_attempt_questions(p_attempt_id uuid)
+returns table (
+  question_id uuid,
+  position integer,
+  subject text,
+  chapter text,
+  question_type text,
+  statement text,
+  options jsonb,
+  marks numeric,
+  negative_marks numeric
+)
+language plpgsql
+stable
+security definer
+set search_path = public
+as $$
+begin
+  if not exists (
+    select 1 from public.attempts a
+    where a.id = p_attempt_id
+      and a.student_id = auth.uid()
+      and a.status = 'in_progress'
+      and now() < a.started_at + make_interval(mins => (
+        select t.duration_minutes from public.tests t where t.id = a.test_id
+      ))
+  ) then
+    raise exception 'Active attempt not found or time has expired';
+  end if;
+
+  return query
+    select q.id, tq.position, q.subject, q.chapter, q.question_type,
+      q.statement, q.options, q.marks, q.negative_marks
+    from public.test_questions tq
+    join public.questions q on q.id = tq.question_id
+    where tq.test_id = (select a.test_id from public.attempts a where a.id = p_attempt_id)
+      and q.is_active
+    order by tq.position;
+end;
+$$;
+
+revoke all on function public.student_get_attempt_questions(uuid) from public;
+grant execute on function public.student_get_attempt_questions(uuid) to authenticated;
