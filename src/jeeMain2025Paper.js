@@ -33,7 +33,7 @@ export const jeeMainSections = sectionDefinitions.map((section, sectionIndex) =>
       sectionIndex,
       questionText: typed?.text ?? '',
       options: typed?.options ?? [],
-      // The official answer key has not been supplied.
+      // Official NTA final key located; per-question mappings are added only after transcription review.
       acceptedOptionIndexes: [],
       correctValue: undefined,
     }
@@ -45,5 +45,7 @@ export const jeeMainPaper = {
   durationSeconds: 3 * 60 * 60,
   totalMarks: 300,
   questionCount: 75,
+  answerKeySource: 'https://cdnbbsr.s3waas.gov.in/s3f8e59f4b2fe7c5705bf878bbd494ccdf/uploads/2025/04/2025041892.pdf',
+  answerKeyDate: '2025-04-18',
   sections: jeeMainSections,
 }
