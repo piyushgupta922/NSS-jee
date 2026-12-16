@@ -1,4 +1,4 @@
--- Resume the most recent unexpired attempt for the authenticated student.
+-- Resume the most recent in-progress attempt, including expired attempts awaiting submission.
 create or replace function public.student_get_active_attempt()
 returns table (
   attempt_id uuid,
@@ -42,7 +42,7 @@ begin
       and a.student_id = auth.uid()
       and a.status = 'in_progress'
   ) then
-    raise exception 'Active attempt not found or time has expired';
+    raise exception 'Active attempt not found';
   end if;
 
   return query
